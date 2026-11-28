@@ -1,6 +1,6 @@
 ---
 name: housekeep
-description: "Check and restore branch health in the current repo: merged and stale branches, worktrees, unpushed work, branches behind main, broken stacks, and stuck PRs, and sort uncommitted work into pushed branches with Victor's confirmation. Run only when Victor types /housekeep."
+description: "Check and restore branch health in the current repo: merged and stale branches, worktrees, unpushed work, branches behind main, broken stacks, and stuck PRs, and sort uncommitted work into pushed branches with Victor's confirmation. Run when Victor types /housekeep, or when a start-of-task signal in principle-commit-and-merge-cadence calls for it."
 disable-model-invocation: true
 ---
 
@@ -68,4 +68,8 @@ Show the table first. Then do the Merged, Behind, Unpushed, Prunable, and Orphan
 
 Move a misplaced worktree only with Victor's OK, and never one a tool created.
 
-**Reply:** the table, the units sorted and their PRs, what was done, and the decisions left for Victor.
+## 5. Free disk
+
+Only when the disk has less than 20 GB free or Victor asks. Record `df -h /` before and after. After the worktree actions, clear simulators: `xcrun simctl delete unavailable`, `xcrun simctl --set testing delete all`, and old runtimes from `xcrun simctl runtime list` with `xcrun simctl runtime delete <id>`. Then Xcode `DerivedData` and `iOS DeviceSupport`, and package caches (pnpm, uv, brew, yarn). Clear only what Victor has not said to keep. When a start-of-task signal started this run, list each item with its size and wait for Victor's OK before clearing it.
+
+**Reply:** the table, the units sorted and their PRs, what was done, disk before and after when step 5 ran, and the decisions left for Victor.

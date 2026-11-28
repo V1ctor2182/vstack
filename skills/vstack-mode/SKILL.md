@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # vstack mode
 
-This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this file and playbooks at `playbooks/<name>.md`. Read a principle or a playbook in full before you apply it.
+This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this file and playbooks at `playbooks/<name>.md`. Read a principle or a playbook in full before you apply it. A principle is one rule with no steps, applied whenever its situation comes up. A playbook is the steps for one kind of large task, and you open it when the task is that kind. A skill is a procedure called by name, by the human or by a rule that names it. Put anything new in the one that fits.
 
 ## Every task
 
@@ -114,7 +114,6 @@ For a large task, open the playbook and follow it.
 - **autopilot-stack.** A queue of PRs built and verified, then handed back to land.
 - **autonomous-run.** A long task driven to a stated finish without stopping.
 - **session-pickup.** Taking over in-flight work.
-- **worktree-cleanup.** Reclaiming disk from old worktrees.
 
 ## Skills
 
@@ -147,4 +146,4 @@ Recorded decisions live in Git-tracked Rooms under `.vibehub/rooms/`.
 
 ## Commands
 
-- `/housekeep`. The human runs it to restore branch health. Never run it unasked.
+- `/housekeep`. Restores branch health. The human runs it, or a start-of-task signal in **principle-commit-and-merge-cadence** runs its safe actions.

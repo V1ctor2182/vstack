@@ -28,7 +28,7 @@ The skills that came from pstack are listed in `NOTICE.md`. vstack's own:
 | `context-record` | Victor says 记一下, or confirms merge-time candidates. Writes one claim per document into the owning Room. |
 | `context-setup`, `context-rooms`, `context-migrate` | Setting up `.vibehub/` (shared, committed), building the Room tree, upgrading an old format. |
 | `context-core` | Not invoked. The `vh.mjs` helper and schemas, copied from [VibeHub](https://github.com/VW-ai/vibehub-plugin) `fe01e819` (Apache-2.0), context layer only. |
-| `housekeep` | Only when you type `/housekeep`. Audits branches, worktrees, and PRs in the current repo, sorts uncommitted work into pushed branches once you confirm, fixes what is safe, reports the rest. |
+| `housekeep` | When you type `/housekeep`, or at the start of a task when the repo shows a signal listed in `principle-commit-and-merge-cadence` (then only its no-OK actions). Frees disk when it runs low. Audits branches, worktrees, and PRs in the current repo, sorts uncommitted work into pushed branches once you confirm, fixes what is safe, reports the rest. |
 
 ## Checks
 

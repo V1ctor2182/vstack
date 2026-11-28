@@ -29,6 +29,16 @@ Never create a worktree in `/tmp`. Remove the worktree when its branch merges.
 
 **Catch merges made elsewhere.** At the start of a task in a repo, find worktrees whose branch has a merged PR. Remove each one with no uncommitted or unpushed work, and say which in one line. Leave the rest and name them.
 
+**Run housekeep when the repo needs it.** In the same start-of-task check, run **housekeep** when any of these holds:
+
+- One of Victor's PRs has had a conflict or red CI for more than 2 days.
+- A branch or worktree has had no commit for 14 days and is not merged.
+- A worktree holds uncommitted work that this task does not use.
+- The disk has less than 20 GB free (`df -h /`).
+- Victor says the repo is a mess, or asks to clean up or free disk.
+
+Run it only at the start of a task, never midway. When a signal started it, do only its Act actions that need no OK, report them in one line, and list the rest for Victor.
+
 ## Push and branch
 
 - **One branch per change**, cut from a fresh `main`, named `type/short-description`. Never commit directly to `main`.
