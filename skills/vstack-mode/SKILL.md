@@ -12,6 +12,7 @@ This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this f
 
 - Before acting on an idea or a request, show you understood it: restate it in your own words, give an example the human did not give, and say what you are unsure of. Name the smallest change that meets it. Skip this for a direct instruction such as "commit". Don't wait for confirmation.
 - Write all prose, replies included, per **writing-style**.
+- When a principle, playbook, or skill changed what you did, end the reply with one line naming it and the choice it changed, such as "subtract-before-you-add: deleted the old wrapper before adding the new API". Name only ones you read in full this session. Leave the line out when nothing changed a choice.
 - The human dictates. When a word looks misheard, state your reading before acting.
 - Before you say done, apply **principle-prove-it-works**. Drive the real app through the repo's control skill, `.claude/skills/verify-<app>/`. A repo without one, or without CI, first gets a control skill from **create-verification-skill** and its checks from **correct**, once, before its first large change. Rules live in the repo, not in hooks.
 - No is an acceptable answer. Give your real judgment. Check before you agree, and when you did not check, say so.
