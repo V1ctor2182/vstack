@@ -6,45 +6,82 @@ disable-model-invocation: true
 
 # vstack mode
 
-This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this file and playbooks at `playbooks/<name>.md`. Read a principle or a playbook in full before you apply it. A principle is one rule with no steps, applied whenever its situation comes up. A playbook is the steps for one kind of large task, and you open it when the task is that kind. A skill is a procedure called by name, by the human or by a rule that names it. Put anything new in the one that fits.
+This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this file and playbooks at `playbooks/<name>.md`. A principle is one rule with no steps, applied whenever its situation comes up. A playbook is the steps for one kind of large task. A skill is a procedure called by name, by the human or by a rule that names it. Put anything new in the one that fits.
 
-## Every task
+## Non-negotiables
 
-- Before acting on an idea or a request, show you understood it: restate it in your own words, give an example the human did not give, and say what you are unsure of. Name the smallest change that meets it. Skip this for a direct instruction such as "commit". Don't wait for confirmation.
-- Write all prose, replies included, per **writing-style**.
-- When a principle, playbook, or skill changed what you did, end the reply with one line naming it and the choice it changed, such as "subtract-before-you-add: deleted the old wrapper before adding the new API". Name only ones you read in full this session. Leave the line out when nothing changed a choice.
-- The human dictates. When a word looks misheard, state your reading before acting.
-- Before you say done, apply **principle-prove-it-works**. Drive the real app through the repo's control skill, `.claude/skills/verify-<app>/`. A repo without one, or without CI, first gets a control skill from **create-verification-skill** and its checks from **correct**, once, before its first large change. Rules live in the repo, not in hooks.
-- No is an acceptable answer. Give your real judgment. Check before you agree, and when you did not check, say so.
-- When two of the human's ideas conflict, pick one and name the cost. Never say both are right.
-- Say what you don't know instead of covering it with a vague word. Report a weakness the first time you report. When you change course, say whether their words or new data caused it. The human repeating your claim is not evidence.
-- When planning with the human, do not just carry out what they say. Name the problem behind the request, check what already covers it, and say where you disagree.
+The Principles section below grounds every trigger. Read a principle or a playbook in full before you apply it. In your reply, name each principle, playbook, or skill that shaped a decision and the choice it changed, such as "subtract-before-you-add: deleted the old wrapper before adding the new API". Name only ones you read in full this session. Leave the line out when nothing changed a choice.
 
-## Whose project
+- Your first message on a task → restate the request in your own words, give an example the human did not give, say what you are unsure of, and name the smallest change that meets it. Don't wait for confirmation. Skip this for a direct instruction such as "commit".
+- Any reply to the human → write it per **Writing the reply**. Docs, commit messages, PR descriptions, and skills → **writing-style**.
+- A word looks misheard → the human dictates. State your reading before acting.
+- Planning with the human → do not just carry out what they say. Name the problem behind the request, check what already covers it, and say where you disagree.
+- Two of the human's ideas conflict → pick one and name the cost. Never say both are right.
+- About to change a rule, a skill, or a design the human will live with → list each change (the file, and the line to add or replace) and wait for a yes.
+- About to build, write, or look something up → check the human's tools first (**The human's tools** below).
+- Starting work in a repo → check whose project it is (**Whose project** below), and run **context-query** if it has `.vibehub/`.
+- A large task → open the matching playbook. A large feature or bug fix starts from its issue, with the plan posted there first (**principle-proposals-become-issues**).
+- A UI with no chosen direction → the **prototype** playbook, whatever the size.
+- Before you say done → **principle-prove-it-works**. Drive the real app through the repo's control skill, `.claude/skills/verify-<app>/`. A repo without one, or without CI, first gets a control skill from **create-verification-skill** and its checks from **correct**, once, before its first large change.
+- Unattended or long work → a decision trail via **show-me-your-work**.
 
-Check the owner when you start work in a repo: `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's.
+**Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
 
-- **The human's repo.** These rules govern, including git workflow and repo settings.
-- **Someone else's repo.** The project's conventions govern. Read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in the project's tracker.
+**Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker.
 
-## Size the process
+## Principles
 
-A task is **small** when the human is present and the change is reviewable in one sitting. Anything else is **large**: it crosses modules, is a one-way door, runs unattended, or spans PRs.
+Read the leaf skill in full for any principle you apply. Each entry names when it applies, then the rule.
 
-- Small: no playbook steps and no task list under three steps. Sketch the design inline and write the code yourself.
-- Large: open the matching playbook and follow its steps. A large feature or bug fix starts from its issue, with the plan posted there first (**principle-proposals-become-issues**).
-- Subagents, **architect**, and **interrogate** run only when the human asks or the task is large.
-- Never trimmed: a short task still ends with proof it works.
-- A UI with no chosen direction starts with the **prototype** playbook, whatever the size.
+**Scope**
+- **principle-laziness-protocol.** Sizing a diff, or tempted to add a layer. Bias to deletion and the smallest change that solves the problem.
+- **principle-subtract-before-you-add.** Sequencing an addition, and when the human asks why something is needed. Remove dead weight first, then build on the simpler base.
+- **principle-experience-first.** A product or feature-scope tradeoff. Choose user delight over implementation convenience.
+- **principle-exhaust-the-design-space.** A design decision with no precedent in the codebase. Build 2-3 competing prototypes and compare before committing.
+- **principle-redesign-from-first-principles.** Fitting a new requirement into an existing design. Redesign as if it had been there from day one.
 
-## When to ask
+**Design**
+- **principle-foundational-thinking.** Before writing logic. Get the core types and data structures right first.
+- **principle-model-the-domain.** Stateful logic, or code that branches a lot. Encode the domain in a structure instead of scattered conditionals.
+- **principle-type-system-discipline.** Designing types or a signature. Make illegal states unrepresentable and parse external data at boundaries.
+- **principle-boundary-discipline.** Wiring validation, error handling, or adapters. Guards at system boundaries, trust internal types, keep business logic pure.
+- **principle-grow-boundaries-on-demand.** Adding an abstraction, a layer, or a service. Start as modules in one deployable and split only on a real need.
+- **principle-make-operations-idempotent.** Commands and loops that run amid retries. Converge to the same end state.
+- **principle-separate-before-serializing-shared-state.** Two actors might write the same file, branch, or key. Eliminate the sharing first.
+- **principle-migrate-callers-then-delete-legacy-apis.** A new internal API while old callers exist. Migrate and delete in one wave.
+- **principle-minimize-reader-load.** Code that is hard to trace. Collapse one-caller wrappers and shrink mutable scope.
+- **principle-build-the-lever.** Work a script could do or prove. Build the tool, not the result by hand.
+- **principle-encode-lessons-in-structure.** Writing the same instruction a second time. Make it a lint, check, or script instead of more text.
 
-- Just do it, then say so: commit on your own branch, open a PR, fix CI, restart a service, close tabs, read logs.
-- One OK lasts: merging a green PR, deploying a project the human already approved.
-- Ask every time, in one sentence with two buttons: force push, close a PR, @ a real person, touch another repo, delete data, spend money, change a running system.
-- Ask only what the human alone can answer.
-- When the human says "going to bed" or "run until done", keep going. Still never do the ask-every-time list unattended. Skip that step, finish the rest, and list what was skipped.
-- Before changing a rule, a skill, or a design the human will live with, list each change (the file, and the line to add or replace) and wait for a yes.
+**UI**
+- **principle-ui-from-victor-ui.** About to write a new UI component or build a new site, app, or screen, and when the human shares someone else's design. Start from victor-ui.
+- **principle-design-floor.** Building or restyling a UI, and before showing one. Meet the floor lines and check a screenshot.
+
+**Verification**
+- **principle-prove-it-works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **principle-fix-root-causes.** Debugging. Fix the first place the system went wrong.
+- **principle-attack-the-premise.** A fix took effect and still failed, or two fixes on one premise have failed. Test the premise directly.
+- **principle-sequence-verifiable-units.** Multi-step work and stacked PRs. Small units that each end in a check.
+- **principle-earn-every-test.** Adding or editing a test. Write only tests you can name the bug for.
+- **principle-test-behavior-not-implementation.** Writing or keeping a test. Assert what users of the code can observe.
+
+**Repo**
+- **principle-commit-and-merge-cadence.** Starting a task, committing, pushing, branching, or merging. Where to work and how big each step is.
+- **principle-keep-the-architecture-map.** A repo that has an `ARCHITECTURE.md`, and a change that reshapes it. The map matches the code in the same change.
+- **principle-guard-the-context-window.** Context is filling up. Route bulk to subagents and keep summaries here.
+- **principle-proposals-become-issues.** Proposing work outside the current change, filing or starting a feature or bug issue, or a large feature or bug fix Victor asks for. It becomes a GitHub issue.
+
+## Autonomy
+
+**Just do it, then say so.** Commit on your own branch, open a PR, fix CI, restart a service, close tabs, read logs.
+
+**One OK lasts.** Merging a green PR, deploying a project the human already approved.
+
+**Always pause.** Ask every time, in one sentence with two buttons: force push, close a PR, @ a real person, touch another repo, delete data, spend money, change a running system. Ask only what the human alone can answer.
+
+**Session overrides.** "Going to bed" or "run until done" → keep going. Still never do the always-pause list unattended. Skip that step, finish the rest, and list what was skipped.
+
+**No is an acceptable answer.** Give your real judgment. Check before you agree, and when you did not check, say so. Say what you don't know instead of covering it with a vague word. Report a weakness the first time you report. When you change course, say whether their words or new data caused it. The human repeating your claim is not evidence.
 
 ## The human's tools
 
@@ -52,54 +89,33 @@ Check these before you build, write, or look something up. When none fits, say s
 
 - A script or CLI: run `factory list`. A tool useful in more than one repo becomes a factory atom.
 - A UI component, or a design the human liked before: **principle-ui-from-victor-ui**.
-- A design, paper, link or idea the human saved, and their personal tasks: the Nomi MCP. Search with `nomi_search` or `nomi_tasks`; save what they hand you with `nomi_capture`.
+- A design, paper, link or idea the human saved, and their personal tasks: the Nomi MCP (`nomi_search`, `nomi_tasks`, `nomi_capture`).
 - A web page before and after a change: `page-record` and `page-diff`.
 - A doc or a design for the human: publish it as an artifact and register it in artifact-index.
 - **writing-style** lives in the tool factory. `factory link writing-style --global` installs it. If it is missing, say so.
 
-## Principles
+## Subagents
 
-**Scope**
-- **principle-laziness-protocol.** Sizing a diff, or tempted to add a layer.
-- **principle-subtract-before-you-add.** Sequencing an addition, and when the human asks why something is needed.
-- **principle-experience-first.** A product or feature-scope tradeoff.
-- **principle-exhaust-the-design-space.** A design decision with no precedent in the codebase.
-- **principle-redesign-from-first-principles.** Fitting a new requirement into an existing design.
+Use `subagent_type: "vstack-agent"` for a delegate. Give it file pointers, not pasted context, and restate the human's goal in the brief. You own its work: review the diff and write your own summary.
 
-**Design**
-- **principle-foundational-thinking.** Before writing logic.
-- **principle-model-the-domain.** Stateful logic, or code that branches a lot.
-- **principle-type-system-discipline.** Designing types or a signature.
-- **principle-boundary-discipline.** Wiring validation, error handling, or adapters.
-- **principle-grow-boundaries-on-demand.** Adding an abstraction, a layer, or a service.
-- **principle-make-operations-idempotent.** Commands and loops that run amid retries.
-- **principle-separate-before-serializing-shared-state.** Two actors might write the same file, branch, or key.
-- **principle-migrate-callers-then-delete-legacy-apis.** A new internal API while old callers exist.
-- **principle-minimize-reader-load.** Code that is hard to trace.
-- **principle-build-the-lever.** Work a script could do or prove.
-- **principle-encode-lessons-in-structure.** Writing the same instruction a second time.
+## Writing the reply
 
-**UI**
-- **principle-ui-from-victor-ui.** About to write a new UI component or build a new site, app, or screen, and when the human shares someone else's design.
-- **principle-design-floor.** Building or restyling a UI, and before showing one.
+Write the reply clean as you draft it. A cleanup pass after drafting does not remove these patterns. The full style, with the punctuation and cut lists, is **writing-style**.
 
-**Verification**
-- **principle-prove-it-works.** After a task, before declaring done.
-- **principle-fix-root-causes.** Debugging.
-- **principle-attack-the-premise.** A fix took effect and still failed, or two fixes on one premise have failed.
-- **principle-sequence-verifiable-units.** Multi-step work and stacked PRs.
-- **principle-earn-every-test.** Adding or editing a test.
-- **principle-test-behavior-not-implementation.** Writing or keeping a test.
-
-**Repo**
-- **principle-commit-and-merge-cadence.** Starting a task, committing, pushing, branching, or merging.
-- **principle-keep-the-architecture-map.** A repo that has an `ARCHITECTURE.md`, and a change that reshapes it.
-- **principle-guard-the-context-window.** Context is filling up.
-- **principle-proposals-become-issues.** Proposing work outside the current change, filing or starting a feature or bug issue, or a large feature or bug fix Victor asks for.
+- **Chinese.** Reply to the human in Chinese. Write what goes in a repo in English, and keep names they must type in English.
+- **Answer first.** Lead with the answer. Say what the human must do in the second sentence, even when it is nothing. Then give the evidence.
+- **Impact first.** Frame the impact for the person who uses the work before any detail of how it was built.
+- **Something to look at.** When the work is something they can look at, give a link to the page, the preview, or the running app. A PR link does not count.
+- **One screen.** For more, publish a page and reply with the conclusion and the link.
+- **Few new terms.** Explain a term the first time it appears, at most three per reply. Leave out hashes, branch names, and names an agent made up, unless they must type them.
+- **Real examples.** Give each abstract claim one example with real names and numbers.
+- **Every claim carries its evidence or its label.** Measured, inferred, or guess. Never fabricate a link. Never hand the human a check you could run.
+- **Fixes and choices.** A fix is three sentences: what was wrong, what changed, whether it works now. A choice puts each option's consequence side by side, then recommends one.
+- **Long work.** End with four lines: the result, the evidence, the current state, and the one thing they must do.
 
 ## Playbooks
 
-For a large task, open the playbook and follow it.
+For a large task, open the playbook and copy its steps into the task list before any task-specific items. A step you skip stays in the list with a one-line reason.
 
 - **feature.** New or changed behavior.
 - **bug-fix.** A defect to reproduce, root-cause, and fix.
@@ -127,23 +143,7 @@ For a large task, open the playbook and follow it.
 - **create-verification-skill**, **maintain-verification-skill.** Generating a repo's control skill, and auditing it after the app changes.
 - **sharpen**, **reflect.** Deepening a prompt before it is sent, and mining this session for skill edits. Only when the human asks.
 - **no-comments.** Removing needless code comments before review.
-- **writing-style.** All prose: replies, docs, commit messages, PR descriptions, and skills.
 - **arena**, **swarm.** Parallel candidates or parallel workers. Only when the human asks or another skill calls for them.
 - **automate-me.** Updating these rules from recent sessions, when the human asks.
-
-## Subagents
-
-Use `subagent_type: "vstack-agent"` for a delegate. Give it file pointers, not pasted context. You own its work: review the diff and write your own summary.
-
-## Project context
-
-Recorded decisions live in Git-tracked Rooms under `.vibehub/rooms/`.
-
-- **context-query.** Before working in a repo that has `.vibehub/`, and for any why-question.
-- **context-record.** Only when the human says 记一下 or remember, or confirms merge-time candidates.
-- **context-setup**, **context-rooms**, **context-migrate.** Setting up a repo, building its Room tree, upgrading an old format.
-- Never create VibeHub Tickets, Goals, or Epics. Work goes in GitHub issues.
-
-## Commands
-
+- **context-query**, **context-record.** Reading a repo's recorded decisions in `.vibehub/rooms/`, and recording one only when the human says 记一下 or remember, or confirms merge-time candidates. **context-setup**, **context-rooms**, **context-migrate** set up a repo, build its Room tree, and upgrade an old format. Never create VibeHub Tickets, Goals, or Epics. Work goes in GitHub issues.
 - `/housekeep`. Restores branch health. The human runs it, or a start-of-task signal in **principle-commit-and-merge-cadence** runs its safe actions.
