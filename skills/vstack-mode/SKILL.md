@@ -91,7 +91,7 @@ Check these before you build, write, or look something up. When none fits, say s
 - A UI component, or a design the human liked before: **principle-ui-from-victor-ui**.
 - A design, paper, link or idea the human saved, and their personal tasks: the Nomi MCP (`nomi_search`, `nomi_tasks`, `nomi_capture`).
 - A web page before and after a change: `page-record` and `page-diff`.
-- A doc or a design for the human: publish it as an artifact and register it in artifact-index.
+- A doc or a design for the human: publish it as an artifact and register it in artifact-index. For the same subject, update its existing artifact (look it up in artifact-index) instead of publishing a new one.
 - **writing-style** lives in the tool factory. `factory link writing-style --global` installs it. If it is missing, say so.
 
 ## Subagents
