@@ -1,6 +1,6 @@
 # Architecture: vstack
 
-> Last verified against code: 2026-11-27 (lint and CI added)
+> Last verified against code: 2026-11-29 (map page renderer added)
 
 ## Purpose
 
@@ -23,6 +23,7 @@ flowchart LR
   hook -.->|points to| template[templates/ARCHITECTURE.md]
   lint[scripts/lint.mjs] -.->|checks| skills
   ci[.github/workflows/ci.yml] --> lint
+  mappage[scripts/map-page.mjs] -.->|renders| archmd[ARCHITECTURE.md as an artifact page]
   mode --> ctx[context-* skills]
   ctx --> vh[context-core/scripts/vh.mjs]
   vh --> rooms[(repo .vibehub/rooms)]
@@ -44,6 +45,7 @@ flowchart LR
 | templates | templates/ | ARCHITECTURE.md skeleton, issue templates | module | — | — |
 | context layer | skills/context-* | recording and reading project context in `.vibehub/rooms/` | module | — | — |
 | lint | scripts/lint.mjs | failing on references, frontmatter, the mode's line budget, NOTICE, and the session hook | module | — | — |
+| map page | scripts/map-page.mjs | rendering a repo's ARCHITECTURE.md as the HTML page published as its map artifact | module | — | — |
 | CI | .github/workflows/ci.yml | running the lint and the script tests on every PR | module | — | — |
 | installer | install.sh | symlinks, stale-link cleanup, hook registration | module | — | — |
 
