@@ -10,8 +10,8 @@ Victor keeps a gallery of components he has collected and built. A new component
 
 ## Before writing a component
 
-1. **Search in your own words.** Call `search_components` with what the component does, looks like, or is called, such as "settings toggle", "bottom sheet", or "page transition". It tolerates typos and matches tags and synonyms. If nothing fits, read `list_components`, which returns the whole gallery on one line per item, and choose by meaning.
-2. **Inspect before choosing.** Call `get_component` on each candidate, and continue with `read_component_source` if the result is truncated. Read the source, the demonstrated usage, the dependencies, the CSS, and the license.
+1. **Search in your own words.** Call `search_components` with what the component does, looks like, or is called, such as "settings toggle", "bottom sheet", or "page transition". It tolerates typos and matches tags and synonyms. If nothing fits, read `list_components`, which returns the whole gallery grouped by category, one line per item, and choose by meaning.
+2. **Inspect before choosing.** Call `get_component` on each candidate. It returns a short doc: install command, dependencies, exported components with their props, and the demo as usage. Choose from those, then call `read_component_source` on the one you use and read its source, CSS, and license.
 3. **Check the license against the repo.** In a private repo, use the item. Before putting gallery code into a **public** repo, read the item's license. If its terms forbid redistribution, ask Victor first.
 4. **Adapt it.** Fit the project's framework, styling system, existing components, and design rules. Gallery items are references, not packages. Keep keyboard access, visible focus, reduced motion, and responsive behavior.
 5. **Verify the render.** Open it in a browser in the consuming project and check it works, including keyboard and focus. Then run the floor check (**principle-design-floor**).
