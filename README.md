@@ -8,7 +8,7 @@ Victor's agent skills for Claude Code. vstack began as a layer on [pstack](https
 ./install.sh
 ```
 
-The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers `hooks/session.sh` so every session starts in `vstack-mode`. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. The script does not install those. It ends by checking them and printing the fix for each one that is missing. `./install.sh --check` runs only the check.
+The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers `hooks/session.sh` so every session starts in `vstack-mode`. A session already open does not see a later vstack change until you type `/vstack-refresh`. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. The script does not install those. It ends by checking them and printing the fix for each one that is missing. `./install.sh --check` runs only the check.
 
 ## Skills
 
@@ -29,6 +29,7 @@ The skills that came from pstack are listed in `NOTICE.md`. vstack's own:
 | `context-setup`, `context-rooms`, `context-migrate` | Setting up `.vibehub/` (shared, committed), building the Room tree, upgrading an old format. |
 | `context-core` | Not invoked. The `vh.mjs` helper and schemas, copied from [VibeHub](https://github.com/VW-ai/vibehub-plugin) `fe01e819` (Apache-2.0), context layer only. |
 | `housekeep` | When you type `/housekeep`, or at the start of a task when the repo shows a signal listed in `principle-commit-and-merge-cadence` (then only its no-OK actions). Frees disk when it runs low. Audits branches, worktrees, and PRs in the current repo, sorts uncommitted work into pushed branches once you confirm, fixes what is safe, reports the rest. |
+| `vstack-refresh` | When you type `/vstack-refresh` in a session opened before a vstack change. Pulls `main` into the vstack checkout when it can fast-forward, reruns `install.sh`, and has the session reread `vstack-mode` and report which rules changed. |
 
 ## Checks
 
