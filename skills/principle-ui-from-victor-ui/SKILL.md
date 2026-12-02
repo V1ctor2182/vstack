@@ -28,12 +28,12 @@ Saved references live in Nomi, not in victor-ui: victor-ui holds components only
 - **Don't ask** for a screenshot of his own project or of a bug.
 
 1. **Ask only what is missing.** You need the kind (`site`, `app`, `mobile`, or `style` for a look with no particular screen) and what he likes about it, in his words. Infer the kind when it is plain. If he didn't say what he likes, ask in one line.
-2. **Save it** with the Nomi MCP. A link: `nomi_capture` with `text` = the link and his words, `tags` = `["design-ref", "<kind>"]`, plus the page within it (such as `hero`) and the project when they apply. An image file: `nomi_capture_image` with the file in base64, its filename, and his words as `text`; then add the same tags with `nomi_capture` only if the image needs a link beside it. An image pasted into chat with no file on disk can't be saved: ask for the file or a link.
+2. **Save it** with the Nomi MCP. Call `nomi_help` and pick its capture tool for a link or for an image file. Put the link or the file in it with his words, and tag it `design-ref` and `<kind>`, plus the page within it (such as `hero`) and the project when they apply. An image pasted into chat with no file on disk can't be saved: ask for the file or a link.
 3. **Confirm in one line:** "Saved to Nomi as `site`: you like the dense sidebar and the single accent color."
 
 ## Before building a site, app, or screen
 
-Call `nomi_search` with `tags: ["design-ref"]` and the kind you are building, then with words for the feel. Also try `family: "design"`, which finds designs Nomi filed on its own. Follow what Victor said he likes, not the screenshot's every detail. Say in one line which references shaped the work, or "No saved reference fit."
+Search Nomi with the search tool `nomi_help` lists: first by the tag `design-ref` and the kind you are building, then with words for the feel. Also try the design family, which finds designs Nomi filed on its own. Follow what Victor said he likes, not the screenshot's every detail. Say in one line which references shaped the work, or "No saved reference fit."
 
 When two or more references share a quality Victor named, propose a line for `../principle-design-floor/taste.md` as a merge-time candidate (**principle-commit-and-merge-cadence**), quoting both. Victor confirms before it joins.
 
