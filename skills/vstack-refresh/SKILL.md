@@ -1,12 +1,12 @@
 ---
 name: vstack-refresh
-description: "Pulls the latest vstack into the local install and makes the current session reread vstack-mode, so a session opened before a vstack change follows the new rules. Run when Victor types /vstack-refresh, or says the session is on old vstack rules."
+description: "Pulls the latest vstack into the local install and makes the current session reread vstack-mode, so a session that read vstack-mode before a vstack change follows the new rules. Run when Victor types /vstack-refresh."
 disable-model-invocation: true
 ---
 
 # vstack refresh
 
-The SessionStart hook loads vstack-mode once, when the session opens. A rule merged after that does not reach the session. This skill brings the install up to date and reloads the rules in place, with no new session.
+`/vstack-mode` loads the rules once, when Victor types it. A rule merged after that does not reach the session. This skill brings the install up to date and reloads the rules in place, with no new session. In a session where vstack-mode was off, it also turns the mode on.
 
 ## 1. Update the checkout
 
@@ -32,15 +32,14 @@ Write down the short hash as the old commit. Then pick one case.
 "$repo/install.sh"
 ```
 
-`install.sh` is safe to rerun. It links skills and agents the pull added, removes links to ones it dropped, and registers any new hook. Report any tool its check prints as missing.
+`install.sh` is safe to rerun. It links skills and agents the pull added, removes links to ones it dropped, and changes hook registrations to match the repo. Report any tool its check prints as missing.
 
 ## 3. Reread the rules
 
 Read these in full, even if this session read them before. The new text replaces every earlier copy in this session.
 
-1. `~/.claude/vstack/hooks/session.md`, the text the SessionStart hook prints.
-2. `~/.claude/skills/vstack-mode/SKILL.md`.
-3. Each principle, playbook, or skill this session is applying to its current task.
+1. `~/.claude/skills/vstack-mode/SKILL.md`.
+2. Each principle, playbook, or skill this session is applying to its current task.
 
 ## 4. Report
 
@@ -53,5 +52,5 @@ Reply to Victor with:
 Some changes may still need a new session. Name them when the diff has them.
 
 - An agent the pull added. Claude Code reads the agent list when a session opens.
-- A hook that `install.sh` added to `~/.claude/settings.json`. Claude Code reads hook settings when a session opens. A change inside an existing hook script works at once, because the script runs fresh each time.
+- A hook that `install.sh` added to or removed from `~/.claude/settings.json`. Claude Code reads hook settings when a session opens. A change inside an existing hook script works at once, because the script runs fresh each time.
 - A skill the pull added. If `/` does not list it, it shows in a new session. This session can still read its file by path.

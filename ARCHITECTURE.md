@@ -1,10 +1,10 @@
 # Architecture: vstack
 
-> Last verified against code: 2026-11-29 (map page renderer added)
+> Last verified against code: 2026-12-02 (vstack-mode turned on by hand, session hook removed)
 
 ## Purpose
 
-Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: each session loads `vstack-mode` and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
+Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: Victor types `/vstack-mode` and the session loads it and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
 
 ## Diagram
 
@@ -14,8 +14,7 @@ flowchart LR
   install -->|links repo| home[~/.claude/vstack]
   install -->|symlinks| agents[agents/]
   install -->|registers hooks| settings[(~/.claude/settings.json)]
-  settings --> session[hooks/session.sh]
-  session -->|session start| mode[vstack-mode]
+  victor[Victor] -->|/vstack-mode, /vstack-refresh| mode[vstack-mode]
   mode --> playbooks[vstack-mode/playbooks]
   mode --> principles[principle-* leaves]
   mode --> tools[Victor's tools: factory, victor-ui, artifact-index]
@@ -38,20 +37,20 @@ flowchart LR
 | principles | skills/principle-* | one rule each, read on trigger | module | — | — |
 | workflow skills | skills/architect, how, why, interrogate, and the rest | one job each, read on trigger | module | — | — |
 | agents | agents/ | vstack-agent and comment-sicko subagents | module | — | — |
-| session hook | hooks/session.sh, hooks/session.md | turning vstack-mode on | module | — | — |
+| vstack-refresh | skills/vstack-refresh | `/vstack-refresh`: pull the checkout, rerun install.sh, reread vstack-mode | module | — | — |
 | housekeep | skills/housekeep | `/housekeep` branch-health command | module | — | — |
 | automate-me | skills/automate-me | mining sessions and proposing rule changes as issues | module | — | — |
 | arch-map-check | hooks/arch-map-check.sh | blocking commits that reshape a repo with a map and leave the map alone | module | — | — |
 | templates | templates/ | ARCHITECTURE.md skeleton, issue templates | module | — | — |
 | context layer | skills/context-* | recording and reading project context in `.vibehub/rooms/` | module | — | — |
-| lint | scripts/lint.mjs | failing on references, frontmatter, the mode's line budget, NOTICE, and the session hook | module | — | — |
+| lint | scripts/lint.mjs | failing on references, frontmatter, the mode's line budget, and NOTICE | module | — | — |
 | map page | scripts/map-page.mjs | rendering a repo's ARCHITECTURE.md as the HTML page published as its map artifact | module | — | — |
 | CI | .github/workflows/ci.yml | running the lint and the script tests on every PR | module | — | — |
-| installer | install.sh | symlinks, stale-link cleanup, hook registration | module | — | — |
+| installer | install.sh | symlinks, stale-link cleanup, arch-map-check registration, removing the old session hooks | module | — | — |
 
 ## Key flows
 
-- **Session start:** `hooks/session.sh session` injects `hooks/session.md` → agent reads vstack-mode → principles, playbooks, and skills read on trigger.
+- **Turning the mode on:** Victor types `/vstack-mode` → agent reads vstack-mode → principles, playbooks, and skills read on trigger. `/vstack-refresh` pulls the checkout first and rereads it.
 - **Merge:** merge cleanup → agent lists context candidates → Victor confirms → context-record → `vh context put` → `.vibehub/rooms/<room>/` committed.
 - **Design complaint:** Victor calls a UI ugly or AI-ish (in any repo) → agent appends to `skills/principle-design-floor/log.md` in vstack → a repeat with no floor line becomes a merge-time candidate → Victor confirms → the line joins the floor table.
 - **Unattended run:** show-me-your-work → `log.sh <task-slug>` → `.vibehub/runs/<date>-<task-slug>.tsv`, committed with the work → `vh context page` shows the ten newest → Victor confirms what was settled → context-record.
@@ -75,7 +74,7 @@ flowchart LR
 
 | Name | Used by | Adapter |
 |---|---|---|
-| Claude Code hooks | session hook, arch-map-check | `~/.claude/settings.json` |
+| Claude Code hooks | arch-map-check | `~/.claude/settings.json` |
 | GitHub via `gh` | housekeep, proposals-become-issues, automate-me | `gh` CLI |
 | Node.js | context layer, playbook scripts | `node`, no packages for `vh.mjs` |
 | victor-ui MCP | principle-ui-from-victor-ui | user-scope HTTP server `victor-ui` in `~/.claude.json`; access code never in this repo |

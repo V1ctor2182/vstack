@@ -1,6 +1,6 @@
 ---
 name: vstack-mode
-description: "The one mode. Every session reads it first."
+description: "The one mode. Victor turns it on by typing /vstack-mode."
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,7 @@ The Principles section below grounds every trigger. Read a principle or a playbo
 
 **Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
 
-**Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker.
+**Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker. In any repo, its `CLAUDE.md` and the host's permission and safety rules outrank playbook recipes and **When to ask**. An action the repo names as irreversible or deploy-triggering is an Always-pause action.
 
 ## Principles
 

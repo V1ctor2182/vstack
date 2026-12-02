@@ -1,6 +1,6 @@
 #!/bin/sh
-# Installs vstack for Claude Code: links skills and agents, removes links to ones it dropped, turns vstack on in every session,
-# and registers the arch-map-check hook. Safe to rerun.
+# Installs vstack for Claude Code: links skills and agents, removes links to ones it dropped, and registers the arch-map-check hook.
+# vstack-mode is manual: type /vstack-mode to turn it on. The script removes the old hooks that turned it on at session start. Safe to rerun.
 # Ends with a check of the outside tools vstack points to. `./install.sh --check` runs only that check.
 # Retires an old pstack install (~/.claude/pstack and its copied skills) by moving it to a backup folder.
 set -eu
@@ -71,7 +71,7 @@ ln -sfn "$vstack" "$claude/vstack"
 
 make_room "$claude/pstack" .
 
-# Hooks: drop the old pstack hook, then add vstack's once.
+# Hooks: drop the old pstack hook and vstack's old session hooks, then add arch-map-check once.
 [ -f "$settings" ] || echo '{}' > "$settings"
 cp "$settings" "$settings.bak-vstack"
 jq '
@@ -79,9 +79,7 @@ jq '
     if any(.hooks[$event][]?.hooks[]?; .command == $cmd) then .
     else .hooks[$event] = ((.hooks[$event] // []) + [({"hooks": [{"type": "command", "command": $cmd, "timeout": 10}]} + (if $matcher then {"matcher": $matcher} else {} end))])
     end;
-  .hooks = ((.hooks // {}) | with_entries(.value |= map(select(all(.hooks[]?; (.command // "") | contains("/.claude/pstack/hook.sh") | not))))) |
-  add("SessionStart"; null; "~/.claude/vstack/hooks/session.sh session") |
-  add("UserPromptSubmit"; null; "~/.claude/vstack/hooks/session.sh prompt") |
+  .hooks = ((.hooks // {}) | with_entries(.value |= map(select(all(.hooks[]?; (.command // "") | (contains("/.claude/pstack/hook.sh") or contains("/.claude/vstack/hooks/session.sh")) | not))) | map_values(select(length > 0)))) |
   add("PreToolUse"; "Bash"; "~/.claude/vstack/hooks/arch-map-check.sh")
 ' "$settings.bak-vstack" > "$settings"
 
