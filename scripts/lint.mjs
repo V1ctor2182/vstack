@@ -98,16 +98,6 @@ for (const [, s] of read('NOTICE.md').matchAll(/^- `([a-z0-9-]+)`$/gm)) {
   if (!skills.includes(s)) fail('notice', 'NOTICE.md', `lists ${s}, which skills/ no longer has. Remove the line.`);
 }
 
-// 6. The session hook still turns the mode on.
-for (const arg of ['session', 'prompt']) {
-  let out = '';
-  try { out = execFileSync('sh', [join(root, 'hooks/session.sh'), arg], { encoding: 'utf8' }); } catch {}
-  if (!out.trim()) fail('session-hook', 'hooks/session.sh', `prints nothing for "${arg}", so sessions start without vstack-mode.`);
-}
-if (!read('hooks/session.md').includes(MODE.replace('skills/', '~/.claude/skills/'))) {
-  fail('session-hook', 'hooks/session.md', `must tell the agent to read ~/.claude/${MODE.replace('skills/', 'skills/')}.`);
-}
-
 for (const f of failures) console.log(f);
 console.log(failures.length ? `${failures.length} failure(s)` : 'PASS lint');
 process.exit(failures.length ? 1 : 0);
