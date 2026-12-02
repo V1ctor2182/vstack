@@ -14,4 +14,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
 
-Skills in `~/.claude/skills/` are links into the vstack repo. After approval, edit them there on a branch and open a PR (**principle-commit-and-merge-cadence**). File each backlog item as a `proposed` issue in the vstack repo (**principle-proposals-become-issues**).
+vstack's skills come from the vstack repo, whether linked by `install.sh` or installed as a plugin. Never edit the installed copy. After approval, edit them in a checkout of the repo on a branch and open a PR (**principle-commit-and-merge-cadence**). File each backlog item as a `proposed` issue in the vstack repo (**principle-proposals-become-issues**).

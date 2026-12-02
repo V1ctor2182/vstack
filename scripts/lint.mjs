@@ -98,6 +98,16 @@ for (const [, s] of read('NOTICE.md').matchAll(/^- `([a-z0-9-]+)`$/gm)) {
   if (!skills.includes(s)) fail('notice', 'NOTICE.md', `lists ${s}, which skills/ no longer has. Remove the line.`);
 }
 
+// 6. Rules reach vstack files through ~/.claude/vstack or a relative path, so they work from a checkout and from the plugin.
+for (const f of tracked.filter((f) => f.startsWith('skills/') || f.startsWith('agents/') || f.startsWith('hooks/'))) {
+  if (f.includes('node_modules/') || !/\.(md|sh|mjs|ts|json)$/.test(f)) continue;
+  read(f).split('\n').forEach((line, i) => {
+    for (const [, name] of line.matchAll(/~\/\.claude\/(?:skills|agents)\/([a-z0-9-]+)/g)) {
+      if (skills.includes(name) || agents.includes(name)) fail('plugin-path', `${f}:${i + 1}`, `the plugin has no ~/.claude/skills/${name}. Write ~/.claude/vstack/skills/${name}/... or a path relative to this file.`);
+    }
+  });
+}
+
 for (const f of failures) console.log(f);
 console.log(failures.length ? `${failures.length} failure(s)` : 'PASS lint');
 process.exit(failures.length ? 1 : 0);

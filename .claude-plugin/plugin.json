@@ -1,0 +1,8 @@
+{
+  "name": "vstack",
+  "description": "Victor's working rules for Claude Code: vstack-mode, its principles and playbooks, the skills they call, the vstack-agent delegate, and the arch-map-check hook.",
+  "author": { "name": "Victor", "url": "https://github.com/V1ctor2182" },
+  "homepage": "https://github.com/V1ctor2182/vstack",
+  "repository": "https://github.com/V1ctor2182/vstack",
+  "license": "MIT"
+}

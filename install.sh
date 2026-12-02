@@ -3,6 +3,7 @@
 # vstack-mode is manual: type /vstack-mode to turn it on. The script removes the old hooks that turned it on at session start. Safe to rerun.
 # Ends with a check of the outside tools vstack points to. `./install.sh --check` runs only that check.
 # Retires an old pstack install (~/.claude/pstack and its copied skills) by moving it to a backup folder.
+# `./install.sh --plugin` undoes the link install on a machine that gets vstack as a Claude Code plugin, so skills don't load twice.
 set -eu
 
 vstack="$(cd "$(dirname "$0")" && pwd)"
@@ -26,7 +27,9 @@ mcp_fix() {
 check() {
   missing=""
   echo "vstack check:"
-  report "skills" "$(if [ -f "$claude/skills/vstack-mode/SKILL.md" ]; then echo yes; else echo no; fi)" "run ./install.sh"
+  plugin=""
+  if command -v claude >/dev/null 2>&1 && claude plugin list --json 2>/dev/null | grep -q '"vstack@'; then plugin=1; fi
+  report "skills" "$(if [ -f "$claude/skills/vstack-mode/SKILL.md" ] || [ -n "$plugin" ]; then echo yes; else echo no; fi)" "run ./install.sh, or install the vstack plugin"
   report "jq" "$(has_cmd jq)" "brew install jq"
   report "gh" "$(has_cmd gh)" "brew install gh, then: gh auth login"
   report "node" "$(has_cmd node)" "brew install node"
@@ -35,10 +38,27 @@ check() {
   report "victor-ui" "$(has_mcp victor-ui)" "$(mcp_fix victor-ui)"
   report "artifact-index" "$(has_mcp artifact-index)" "$(mcp_fix artifact-index)"
   report "nomi" "$(has_mcp nomi)" "$(mcp_fix nomi)"
+  if [ -n "$plugin" ] && [ -L "$claude/skills/vstack-mode" ]; then
+    echo "  The vstack plugin is installed too, so every skill loads twice. Keep one: ./install.sh --plugin, or claude plugin uninstall vstack@vstack."
+  fi
   if [ -n "$missing" ]; then echo "Some tools are missing. vstack still loads. The rules that name them will say so."; fi
 }
 if [ "${1:-}" = "--check" ]; then check; exit 0; fi
 if ! command -v jq >/dev/null 2>&1; then echo "install.sh needs jq to edit $settings. Run: brew install jq" >&2; exit 1; fi
+
+# Remove only what this script made: links into this checkout, the stable link, and the arch-map-check entry. The plugin brings its own.
+if [ "${1:-}" = "--plugin" ]; then
+  for link in "$claude"/skills/* "$claude"/agents/* "$claude/vstack"; do
+    [ -L "$link" ] || continue
+    case "$(readlink "$link")" in "$vstack" | "$vstack"/*) rm "$link" ;; esac
+  done
+  if [ -f "$settings" ]; then
+    cp "$settings" "$settings.bak-vstack"
+    jq '.hooks = ((.hooks // {}) | with_entries(.value |= map(select(all(.hooks[]?; (.command // "") | contains("/.claude/vstack/hooks/") | not)))) | map_values(select(length > 0)))' "$settings.bak-vstack" > "$settings"
+  fi
+  echo "Removed the link install. Skills, agents, and the arch-map-check hook now come from the vstack plugin. A new session picks it up."
+  exit 0
+fi
 
 # Move a real file or folder out of the way before a link takes its place.
 make_room() {

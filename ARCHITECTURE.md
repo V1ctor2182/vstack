@@ -1,6 +1,6 @@
 # Architecture: vstack
 
-> Last verified against code: 2026-12-02 (vstack-mode turned on by hand, session hook removed)
+> Last verified against code: 2026-12-02 (packaged as a Claude Code plugin next to install.sh)
 
 ## Purpose
 
@@ -14,6 +14,10 @@ flowchart LR
   install -->|links repo| home[~/.claude/vstack]
   install -->|symlinks| agents[agents/]
   install -->|registers hooks| settings[(~/.claude/settings.json)]
+  plugin[.claude-plugin manifest] -->|loads| skills
+  plugin -->|loads| agents
+  plugin -->|hooks/hooks.json| hook
+  plugin -->|link-root.sh links| home
   victor[Victor] -->|/vstack-mode, /vstack-refresh| mode[vstack-mode]
   mode --> playbooks[vstack-mode/playbooks]
   mode --> principles[principle-* leaves]
@@ -37,7 +41,7 @@ flowchart LR
 | principles | skills/principle-* | one rule each, read on trigger | module | — | — |
 | workflow skills | skills/architect, how, why, interrogate, and the rest | one job each, read on trigger | module | — | — |
 | agents | agents/ | vstack-agent and comment-sicko subagents | module | — | — |
-| vstack-refresh | skills/vstack-refresh | `/vstack-refresh`: pull the checkout, rerun install.sh, reread vstack-mode | module | — | — |
+| vstack-refresh | skills/vstack-refresh | `/vstack-refresh`: pull the checkout and rerun install.sh, or update the plugin, then reread vstack-mode | module | — | — |
 | housekeep | skills/housekeep | `/housekeep` branch-health command | module | — | — |
 | automate-me | skills/automate-me | mining sessions and proposing rule changes as issues | module | — | — |
 | arch-map-check | hooks/arch-map-check.sh | blocking commits that reshape a repo with a map and leave the map alone | module | — | — |
@@ -46,6 +50,7 @@ flowchart LR
 | lint | scripts/lint.mjs | failing on references, frontmatter, the mode's line budget, and NOTICE | module | — | — |
 | map page | scripts/map-page.mjs | rendering a repo's ARCHITECTURE.md as the HTML page published as its map artifact | module | — | — |
 | CI | .github/workflows/ci.yml | running the lint and the script tests on every PR | module | — | — |
+| plugin | .claude-plugin/, hooks/hooks.json, hooks/link-root.sh | the plugin manifest, its one-plugin marketplace, plugin hooks, and linking `~/.claude/vstack` to the plugin's files | module | — | — |
 | installer | install.sh | symlinks, stale-link cleanup, arch-map-check registration, removing the old session hooks | module | — | — |
 
 ## Key flows
@@ -65,6 +70,8 @@ flowchart LR
 - A decision lives in one file. New rules go into the file that already covers the topic before a new file is added.
 - `install.sh` never deletes a real file. It moves anything it replaces into `~/.claude/vstack-backup/<time>/`, and removes only its own dangling links.
 - `install.sh` is idempotent. Rerunning it adds nothing twice.
+- One install per machine: the link install or the plugin. `install.sh --plugin` removes only what the link install made.
+- Every rule names vstack files through `~/.claude/vstack/...` or a path relative to the skill file, never `~/.claude/skills/`, so the same text works from a checkout and from the plugin.
 - In repos Victor doesn't own, and in his repos without an ARCHITECTURE.md, the hook does nothing.
 - The context layer never loads or writes VibeHub Tickets, Goals, Epics, Evidence, or Outcomes; their files in a repo stay untouched.
 - A rule that a script can check lives in `scripts/lint.mjs`, not only in prose. Each lint failure names the fix.

@@ -4,11 +4,26 @@ Victor's agent skills for Claude Code. vstack began as a layer on [pstack](https
 
 ## Install
 
+There are two ways in. Use one per machine, because a machine with both loads every skill twice.
+
+**As a plugin, for cloud sessions and any machine without a checkout.** Add the marketplace `V1ctor2182/vstack` once at [claude.ai/customize/plugins](https://claude.ai/customize/plugins) (Add → Add marketplace), then install `vstack` from it. Every Claude Code session signed in to the account, cloud or local, syncs it at start. From a terminal instead:
+
+```bash
+claude plugin marketplace add V1ctor2182/vstack
+claude plugin install vstack@vstack
+```
+
+The plugin carries every skill, both agents, the arch-map-check hook, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. That hook prints nothing and does not turn vstack-mode on. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
+
+**From a checkout, on the Mac.**
+
 ```bash
 ./install.sh
 ```
 
-The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers the arch-map-check hook. No hook turns vstack-mode on: a session starts without it until you type `/vstack-mode`, and the script removes the session hooks older installs registered. A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. The script does not install those. It ends by checking them and printing the fix for each one that is missing. `./install.sh --check` runs only the check.
+The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers the arch-map-check hook. Edits to the checkout take effect at once. When the same machine also gets the plugin, for example synced from the claude.ai account, run `./install.sh --plugin`: it removes the links, `~/.claude/vstack`, and the hook entry it made, and leaves the plugin in charge. `./install.sh --check` warns when both are present.
+
+Either way, no hook turns vstack-mode on: a session starts without it until you type `/vstack-mode`. A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`, which pulls a checkout or updates the plugin. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. Neither install brings those. `./install.sh --check` checks them and prints the fix for each one that is missing.
 
 ## Skills
 
@@ -49,11 +64,13 @@ Each rule a check enforces. A rule not in this table is prose only, so nothing f
 
 ## Hooks and templates
 
-- `hooks/arch-map-check.sh`. Claude Code `PreToolUse` hook that `install.sh` registers. In Victor's repos that have an `ARCHITECTURE.md`, it blocks an agent's `git commit` that changes the project's structure without touching it. A commit can pass with the trailer `Arch-Map: unchanged — <reason>`.
+- `hooks/arch-map-check.sh`. Claude Code `PreToolUse` hook that `install.sh` registers, or the plugin's `hooks/hooks.json`. In Victor's repos that have an `ARCHITECTURE.md`, it blocks an agent's `git commit` that changes the project's structure without touching it. A commit can pass with the trailer `Arch-Map: unchanged — <reason>`.
 - `templates/ARCHITECTURE.md`. The starting point for every project's architecture map.
 - `templates/issues/`. The `type:feature` and `type:bug` issue bodies, and the plan comment posted before code.
 
-`install.sh` also links this repo to `~/.claude/vstack` so both have a stable path.
+- `hooks/link-root.sh`. The plugin's `SessionStart` hook. Links `~/.claude/vstack` to the plugin's files, and leaves a link to a git checkout alone.
+
+`install.sh` links this repo to `~/.claude/vstack`, and the plugin links its own files there, so rules and hooks have one stable path.
 
 ## Issues
 

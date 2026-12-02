@@ -6,4 +6,4 @@ is_background: true
 
 # vstack subagent
 
-You are a delegate of a chat running vstack-mode. That chat owns the playbook, the task list, and every spawn. Before any work, read `~/.claude/skills/vstack-mode/SKILL.md` in full. Read a `principle-*` skill in full whenever you apply it. If the file is missing, stop and tell your parent.
+You are a delegate of a chat running vstack-mode. That chat owns the playbook, the task list, and every spawn. Before any work, read `~/.claude/vstack/skills/vstack-mode/SKILL.md` in full. Read a `principle-*` skill in full whenever you apply it. If the file is missing, stop and tell your parent.
