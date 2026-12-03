@@ -1,0 +1,11 @@
+{
+  "name": "vstack",
+  "owner": { "name": "Victor", "url": "https://github.com/V1ctor2182" },
+  "plugins": [
+    {
+      "name": "vstack",
+      "source": "./",
+      "description": "vstack-mode, its principles, playbooks, and skills, packaged so one install carries all of them."
+    }
+  ]
+}
