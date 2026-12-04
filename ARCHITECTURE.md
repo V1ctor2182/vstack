@@ -1,10 +1,10 @@
 # Architecture: vstack
 
-> Last verified against code: 2026-12-02 (packaged as a Claude Code plugin next to install.sh)
+> Last verified against code: 2026-12-03 (agents load vstack-mode themselves)
 
 ## Purpose
 
-Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: Victor types `/vstack-mode` and the session loads it and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
+Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: an agent loads `vstack-mode` at the start of every task, or Victor types `/vstack-mode`, and the session loads it and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
 
 ## Diagram
 
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Key flows
 
-- **Turning the mode on:** Victor types `/vstack-mode` → agent reads vstack-mode → principles, playbooks, and skills read on trigger. `/vstack-refresh` pulls the checkout first and rereads it.
+- **Turning the mode on:** a task starts, or Victor types `/vstack-mode` → agent reads vstack-mode → principles, playbooks, and skills read on trigger. `/vstack-refresh` pulls the checkout first and rereads it.
 - **Merge:** merge cleanup → agent lists context candidates → Victor confirms → context-record → `vh context put` → `.vibehub/rooms/<room>/` committed.
 - **Design complaint:** Victor calls a UI ugly or AI-ish (in any repo) → agent appends to `skills/principle-design-floor/log.md` in vstack → a repeat with no floor line becomes a merge-time candidate → Victor confirms → the line joins the floor table.
 - **Unattended run:** show-me-your-work → `log.sh <task-slug>` → `.vibehub/runs/<date>-<task-slug>.tsv`, committed with the work → `vh context page` shows the ten newest → Victor confirms what was settled → context-record.

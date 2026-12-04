@@ -1,6 +1,6 @@
 # vstack
 
-Victor's agent skills for Claude Code. vstack began as a layer on [pstack](https://github.com/cursor/plugins/tree/main/pstack) and is now its own rulebook (see `NOTICE.md`, MIT). Type `/vstack-mode` to turn it on, and the session reads one file, `vstack-mode`. It sizes the process to the task, says when to ask, and indexes the principles, playbooks, and skills.
+Victor's agent skills for Claude Code. vstack began as a layer on [pstack](https://github.com/cursor/plugins/tree/main/pstack) and is now its own rulebook (see `NOTICE.md`, MIT). An agent loads one file, `vstack-mode`, at the start of every task, unless Victor says not to use vstack. Victor can also type `/vstack-mode`. It sizes the process to the task, says when to ask, and indexes the principles, playbooks, and skills.
 
 ## Install
 
@@ -13,7 +13,7 @@ claude plugin marketplace add V1ctor2182/vstack
 claude plugin install vstack@vstack
 ```
 
-The plugin carries every skill, both agents, the arch-map-check hook, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. That hook prints nothing and does not turn vstack-mode on. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
+The plugin carries every skill, both agents, the arch-map-check hook, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. That hook prints nothing and does not load vstack-mode. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
 
 **From a checkout, on the Mac.**
 
@@ -23,7 +23,7 @@ The plugin carries every skill, both agents, the arch-map-check hook, and a sess
 
 The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers the arch-map-check hook. Edits to the checkout take effect at once. When the same machine also gets the plugin, for example synced from the claude.ai account, run `./install.sh --plugin`: it removes the links, `~/.claude/vstack`, and the hook entry it made, and leaves the plugin in charge. `./install.sh --check` warns when both are present.
 
-Either way, no hook turns vstack-mode on: a session starts without it until you type `/vstack-mode`. A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`, which pulls a checkout or updates the plugin. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. Neither install brings those. `./install.sh --check` checks them and prints the fix for each one that is missing.
+Either way, no hook loads vstack-mode. The agent loads the skill itself when a task starts, because its description says to, or Victor types `/vstack-mode`. A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`, which pulls a checkout or updates the plugin. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. Neither install brings those. `./install.sh --check` checks them and prints the fix for each one that is missing.
 
 ## Skills
 
@@ -31,7 +31,7 @@ The skills that came from pstack are listed in `NOTICE.md`. vstack's own:
 
 | Skill | Applies when |
 |---|---|
-| `vstack-mode` | When you type `/vstack-mode`. The one rulebook: process sizing, when to ask, Victor's tools, and the index of principles, playbooks, and skills. |
+| `vstack-mode` | At the start of every task, unless Victor says not to use vstack, or when he types `/vstack-mode`. The one rulebook: process sizing, when to ask, Victor's tools, and the index of principles, playbooks, and skills. |
 | `principle-earn-every-test` | Adding, expanding, or editing a test. Write the fewest tests that catch real bugs. |
 | `principle-proposals-become-issues` | Proposing work outside the current change. File a `proposed` issue. Only `approved` issues are real work. |
 | `principle-keep-the-architecture-map` | A repo that has an `ARCHITECTURE.md`. Keep it matching the code, updated in the same change. |

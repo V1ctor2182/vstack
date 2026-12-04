@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs vstack for Claude Code: links skills and agents, removes links to ones it dropped, and registers the arch-map-check hook.
-# vstack-mode is manual: type /vstack-mode to turn it on. The script removes the old hooks that turned it on at session start. Safe to rerun.
+# No hook loads vstack-mode: the agent loads the skill itself at the start of a task, or Victor types /vstack-mode. The script removes the old session hooks. Safe to rerun.
 # Ends with a check of the outside tools vstack points to. `./install.sh --check` runs only that check.
 # Retires an old pstack install (~/.claude/pstack and its copied skills) by moving it to a backup folder.
 # `./install.sh --plugin` undoes the link install on a machine that gets vstack as a Claude Code plugin, so skills don't load twice.
