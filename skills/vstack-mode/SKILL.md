@@ -1,7 +1,6 @@
 ---
 name: vstack-mode
-description: "The one mode. Victor turns it on by typing /vstack-mode."
-disable-model-invocation: true
+description: "Victor's rulebook for every task. Load it in full at the start of any task, before planning, editing, or replying with a plan, unless Victor said not to use vstack. Victor can also type /vstack-mode."
 ---
 
 # vstack mode

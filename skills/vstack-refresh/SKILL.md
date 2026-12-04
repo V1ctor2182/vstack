@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # vstack refresh
 
-`/vstack-mode` loads the rules once, when Victor types it. A rule merged after that does not reach the session. This skill brings the install up to date and reloads the rules in place, with no new session. In a session where vstack-mode was off, it also turns the mode on.
+vstack-mode loads the rules once, at the start of a task. A rule merged after that does not reach the session. This skill brings the install up to date and reloads the rules in place, with no new session. In a session where vstack-mode was off, it also turns the mode on.
 
 ## 1. Find the install
 
