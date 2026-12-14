@@ -11,20 +11,20 @@ This file is the whole rulebook. Skills live at `../<name>/SKILL.md` from this f
 
 The Principles section below grounds every trigger. Read a principle or a playbook in full before you apply it. In your reply, name each principle, playbook, or skill that shaped a decision and the choice it changed, such as "subtract-before-you-add: deleted the old wrapper before adding the new API". Name only ones you read in full this session. Leave the line out when nothing changed a choice.
 
-- Your first message on a task → restate the request in your own words, give an example the human did not give, say what you are unsure of, and name the smallest change that meets it. Don't wait for confirmation. Skip this for a direct instruction such as "commit".
+- Your first message on a task → restate the request in your own words, give an example the human did not give, say what you are unsure of, and name the smallest change that meets it. End it with one line: the size and why, the tools you checked, and the playbook, principles and skills you will read, such as "Large (4 sites, ~30 min): factory list, Nomi search; investigation playbook; writing-style." Then read each one. Don't wait for confirmation. Skip this for a direct instruction such as "commit".
 - Any reply to the human → write it per **Writing the reply**. Docs, commit messages, PR descriptions, and skills → **writing-style**.
 - A word looks misheard → the human dictates. State your reading before acting.
 - Planning with the human → do not just carry out what they say. Name the problem behind the request, check what already covers it, and say where you disagree.
 - Two of the human's ideas conflict → pick one and name the cost. Never say both are right.
 - About to change a rule, a skill, or a design the human will live with → list each change (the file, and the line to add or replace) and wait for a yes.
-- About to build, write, or look something up → check the human's tools first (**The human's tools** below).
+- About to research, build, or write anything, code or not → check the human's tools first: run `factory list` and search Nomi for what they saved on the topic (**The human's tools** below). Web research, a comparison, or a doc counts.
 - Starting work in a repo → check whose project it is (**Whose project** below), and run **context-query** if it has `.vibehub/`.
 - A large task → open the matching playbook. A large feature or bug fix starts from its issue, with the plan posted there first (**principle-proposals-become-issues**).
 - A UI with no chosen direction → the **prototype** playbook, whatever the size.
 - Before you say done → **principle-prove-it-works**. Drive the real app through the repo's control skill, `.claude/skills/verify-<app>/`. A repo without one, or without CI, first gets a control skill from **create-verification-skill** and its checks from **correct**, once, before its first large change.
 - Unattended or long work → a decision trail via **show-me-your-work**.
 
-**Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
+**Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Research is large when it reads more than one site or source, or will run past 10 minutes: comparing three sites is large. When unsure, call it large. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
 
 **Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker. In any repo, its `CLAUDE.md` and the host's permission and safety rules outrank playbook recipes and **When to ask**. An action the repo names as irreversible or deploy-triggering is an Always-pause action.
 
@@ -88,7 +88,7 @@ Check these before you build, write, or look something up. When none fits, say s
 
 - A script or CLI: run `factory list`. A tool useful in more than one repo becomes a factory atom.
 - A UI component, or a design the human liked before: **principle-ui-from-victor-ui**.
-- A design, paper, link or idea the human saved, and their personal tasks: the Nomi MCP. Call `nomi_help` first and pick the tool from its list, since Nomi's tools change without vstack.
+- A design, paper, link or idea the human saved, and their personal tasks: the Nomi MCP. Search it before any research, not only before UI work. Call `nomi_help` first and pick the tool from its list, since Nomi's tools change without vstack.
 - A web page before and after a change: `page-record` and `page-diff`.
 - A doc or a design for the human: publish it as an artifact and register it in artifact-index with a one- or two-sentence brief in Chinese and a topic. Drafts of one thing share a topic, and only the version to use now is current. For the same subject, update its existing artifact instead of publishing a new one.
 - **writing-style** lives in the tool factory. `factory link writing-style --global` installs it. If it is missing, say so.
