@@ -73,3 +73,5 @@ Victor's research read 846 Claude sessions and 389 Codex sessions, keeping his o
 - **Things he asked for**: one accent color ("数字那边加点我这个红色的颜色，然后做点缀"), irregular layouts, volume ("肥肥的那种"), content shown directly ("预览放旁边就行"). These guard against over-correcting. They aren't rules.
 
 ## Entries
+
+- 2026-12-17 · nomi: note cards. Selecting a card unfolded a row of seven buttons inside it ("→日记", "→记忆", "→任务" and icons), which made the card taller and pushed its neighbours. Cards had boxes inside boxes, coloured bars, tag pills and monospace links. "那个下面那个变成日记、记忆什么的，这就好丑，然后交互感觉很差", "感觉这卡片就很丑，交互感觉没有很 smooth". Covered by floor lines 1 and 3. The check missed it because ui-floor was not run and the selected state was only checked for function. Redesigned as two-layer cards that keep their size, with one corner menu. Not confirmed by Victor yet.
