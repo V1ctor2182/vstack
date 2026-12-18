@@ -1,10 +1,10 @@
 # Architecture: vstack
 
-> Last verified against code: 2026-12-03 (agents load vstack-mode themselves)
+> Last verified against code: 2026-12-18 (hooks enforce vstack-mode and lock acceptance tests)
 
 ## Purpose
 
-Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: an agent loads `vstack-mode` at the start of every task, or Victor types `/vstack-mode`, and the session loads it and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
+Victor's agent skills for Claude Code. It began as a fork of pstack (cursor/plugins@bf0c7cd, MIT, listed in NOTICE.md) and is now one rulebook: every session loads `vstack-mode`, enforced by a SessionStart and Stop hook, or Victor types `/vstack-mode`, and the session loads it and nothing else. `vstack-mode` holds the process rules, the index of principles, playbooks, and skills, and the list of Victor's own tools to reach for first. The context-* skills are Victor's project context layer: decisions, constraints, and docs recorded as Git-tracked Rooms under each repo's `.vibehub/`.
 
 ## Diagram
 
@@ -23,6 +23,10 @@ flowchart LR
   mode --> principles[principle-* leaves]
   mode --> tools[Victor's tools: factory, victor-ui, artifact-index]
   settings --> hook[hooks/arch-map-check.sh]
+  settings --> gate[hooks/vstack-mode-gate.sh]
+  settings --> guard[hooks/acceptance-guard.sh]
+  gate -.->|requires| mode
+  guard -.->|locks| acc[(repo tests/acceptance)]
   hook -.->|points to| template[templates/ARCHITECTURE.md]
   lint[scripts/lint.mjs] -.->|checks| skills
   ci[.github/workflows/ci.yml] --> lint
@@ -45,13 +49,15 @@ flowchart LR
 | housekeep | skills/housekeep | `/housekeep` branch-health command | module | — | — |
 | automate-me | skills/automate-me | mining sessions and proposing rule changes as issues | module | — | — |
 | arch-map-check | hooks/arch-map-check.sh | blocking commits that reshape a repo with a map and leave the map alone | module | — | — |
-| templates | templates/ | ARCHITECTURE.md skeleton, issue templates | module | — | — |
+| vstack-mode-gate | hooks/vstack-mode-gate.sh | telling each session to load vstack-mode, and blocking a turn's end until it has | module | — | — |
+| acceptance-guard | hooks/acceptance-guard.sh | blocking agent edits to acceptance tests already in HEAD | module | — | — |
+| templates | templates/ | ARCHITECTURE.md skeleton, issue templates, REVIEW.md, the acceptance-guard CI workflow | module | — | — |
 | context layer | skills/context-* | recording and reading project context in `.vibehub/rooms/` | module | — | — |
 | lint | scripts/lint.mjs | failing on references, frontmatter, the mode's line budget, and NOTICE | module | — | — |
 | map page | scripts/map-page.mjs | rendering a repo's ARCHITECTURE.md as the HTML page published as its map artifact | module | — | — |
 | CI | .github/workflows/ci.yml | running the lint and the script tests on every PR | module | — | — |
 | plugin | .claude-plugin/, hooks/hooks.json, hooks/link-root.sh | the plugin manifest, its one-plugin marketplace, plugin hooks, and linking `~/.claude/vstack` to the plugin's files | module | — | — |
-| installer | install.sh | symlinks, stale-link cleanup, arch-map-check registration, removing the old session hooks | module | — | — |
+| installer | install.sh | symlinks, stale-link cleanup, registering arch-map-check, the mode gate, and the acceptance guard, removing the old session hooks | module | — | — |
 
 ## Key flows
 
@@ -61,6 +67,8 @@ flowchart LR
 - **Unattended run:** show-me-your-work → `log.sh <task-slug>` → `.vibehub/runs/<date>-<task-slug>.tsv`, committed with the work → `vh context page` shows the ten newest → Victor confirms what was settled → context-record.
 - **Learning:** Victor runs automate-me → it mines `~/.claude/projects` → at most three `proposed` issues, each a code change, a check, or a prose rule, in the repo the change goes in → Victor approves → it lands.
 - **Pull request:** CI runs `node scripts/lint.mjs`, the playbook script tests, and the context layer test. A red check blocks the merge.
+- **Session:** SessionStart → vstack-mode-gate.sh prints the load instruction → Stop → the gate exits 2 until the transcript shows vstack-mode loaded, three tries at most.
+- **PR review:** opening-a-pr → a fresh subagent reviews the diff against the repo's REVIEW.md → a second subagent checks each finding → valid ones fixed, the rest listed in the PR. acceptance-guard.sh blocks local edits to committed acceptance tests, and templates/acceptance-guard.yml holds the same line in CI for cloud threads.
 - **Agent commit:** Claude Code PreToolUse → arch-map-check.sh → exit 2 with a message if the repo has an ARCHITECTURE.md and the structure changed without it.
 
 ## Boundaries and invariants

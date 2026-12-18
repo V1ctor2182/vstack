@@ -23,6 +23,7 @@ The Principles section below grounds every trigger. Read a principle or a playbo
 - A UI with no chosen direction → the **prototype** playbook, whatever the size.
 - Before you say done → **principle-prove-it-works**. Drive the real app through the repo's control skill, `.claude/skills/verify-<app>/`. A repo without one, or without CI, first gets a control skill from **create-verification-skill** and its checks from **correct**, once, before its first large change.
 - Unattended or long work → a decision trail via **show-me-your-work**.
+- New or changed behavior in a large task → acceptance tests first, in `tests/acceptance/`, committed before the code and then locked (**feature** step 2). A small task adds the one test that proves it. Before any PR → a fresh subagent reviews the diff against `REVIEW.md` and a second checks its findings (**opening-a-pr**).
 
 **Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
 

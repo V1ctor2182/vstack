@@ -13,7 +13,7 @@ claude plugin marketplace add V1ctor2182/vstack
 claude plugin install vstack@vstack
 ```
 
-The plugin carries every skill, both agents, the arch-map-check hook, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. That hook prints nothing and does not load vstack-mode. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
+The plugin carries every skill, both agents, and its hooks: arch-map-check, vstack-mode-gate, acceptance-guard, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
 
 **From a checkout, on the Mac.**
 
@@ -21,9 +21,9 @@ The plugin carries every skill, both agents, the arch-map-check hook, and a sess
 ./install.sh
 ```
 
-The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers the arch-map-check hook. Edits to the checkout take effect at once. When the same machine also gets the plugin, for example synced from the claude.ai account, run `./install.sh --plugin`: it removes the links, `~/.claude/vstack`, and the hook entry it made, and leaves the plugin in charge. `./install.sh --check` warns when both are present.
+The script symlinks every skill into `~/.claude/skills/` and every agent into `~/.claude/agents/`, removes its own links to skills it no longer has, and registers the same hooks. Edits to the checkout take effect at once. When the same machine also gets the plugin, for example synced from the claude.ai account, run `./install.sh --plugin`: it removes the links, `~/.claude/vstack`, and the hook entries it made, and leaves the plugin in charge. `./install.sh --check` warns when both are present.
 
-Either way, no hook loads vstack-mode. The agent loads the skill itself when a task starts, because its description says to, or Victor types `/vstack-mode`. A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`, which pulls a checkout or updates the plugin. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. Neither install brings those. `./install.sh --check` checks them and prints the fix for each one that is missing.
+Either way, every session loads vstack-mode. A SessionStart hook tells the agent to load it, and a Stop hook (`hooks/vstack-mode-gate.sh`) blocks the end of a turn until the transcript shows it loaded, at most three times per session. Victor turns it off for a session by writing "no vstack" or "不用 vstack", or with `VSTACK_GATE=off`. A second hook, `hooks/acceptance-guard.sh`, blocks the agent from changing acceptance tests already committed under `tests/acceptance/` in Victor's repos, and reports any shell command that did. Victor unlocks them for a session with "unlock acceptance" or "解锁验收测试". A session that already read vstack-mode does not see a later vstack change until you type `/vstack-refresh`, which pulls a checkout or updates the plugin. `vstack-mode` also points to Victor's own tools: the tool factory (`factory`, `writing-style`), victor-ui, Nomi, and artifact-index. Neither install brings those. `./install.sh --check` checks them and prints the fix for each one that is missing.
 
 ## Skills
 
@@ -59,6 +59,8 @@ Each rule a check enforces. A rule not in this table is prose only, so nothing f
 | `vstack-mode` stays within 150 lines | `scripts/lint.mjs` |
 | Every skill is in an index | `scripts/lint.mjs` |
 | A commit that reshapes a repo with an `ARCHITECTURE.md` updates it | `hooks/arch-map-check.sh` |
+| Every session loads vstack-mode | `hooks/vstack-mode-gate.sh` |
+| The agent never changes a committed acceptance test | `hooks/acceptance-guard.sh`, `templates/acceptance-guard.yml` in CI |
 | Playbook helper scripts behave as tested | CI |
 | Design floor lines 4, 6, 7, and 8: clipping, dead black, contrast, emoji as icons | `ui-floor` atom in the tool factory |
 
