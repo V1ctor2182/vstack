@@ -5,7 +5,7 @@ Failure in this repo means [the worst thing a bug can cause here, such as "a use
 - A claim about behavior needs a file and a line as evidence. A finding without one is dropped.
 - If a bug is part of a pattern, say so and list every place, so each one gets fixed.
 - When [this part] changes, check [what broke there last time].
-- A change to `tests/acceptance/` is Important unless the PR says Victor approved it.
+- A modified or deleted file under `tests/acceptance/` is Important unless the PR says Victor approved it. New files there are expected.
 - Skip lockfiles, generated code, and anything CI already checks (lint, types, formatting, tests that run in CI).
 - Style and naming are a Nit. Report five Nits at most.
 

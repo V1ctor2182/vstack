@@ -3,7 +3,7 @@
 **You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
 
 1. Trace the affected subsystem.
-2. Write the acceptance tests before any code: the tests that say when the feature is done, in `tests/acceptance/`. End-to-end through the real surface where the repo can run it, property tests for rules over many inputs, and differential tests (old and new code on the same inputs) for a migration. Run them, show which fail today and why, and commit them alone. When Victor is present, stop for his review. Once committed they are locked: the acceptance-guard hook blocks edits, and only Victor changes them.
+2. Write the acceptance tests before any code: the tests that say when the feature is done, in `tests/acceptance/`. End-to-end through the real surface where the repo can run it, property tests for rules over many inputs, and differential tests (old and new code on the same inputs) for a migration. Run them and show which fail today and why. When Victor is present, stop for his review and make his changes before you commit. Then commit them alone. Once committed they are locked: the acceptance-guard hook blocks edits until Victor writes "unlock acceptance". In someone else's repo, put them where its tests live.
 3. `architect` for parallel design exploration.
 4. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
    - **Blocking first steps.** Gates run before fan-out.

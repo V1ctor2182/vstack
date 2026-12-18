@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs vstack for Claude Code: links skills and agents, removes links to ones it dropped, and registers the arch-map-check hook.
+# Installs vstack for Claude Code: links skills and agents, removes links to ones it dropped, and registers the arch-map-check, vstack-mode-gate, and acceptance-guard hooks.
 # Registers vstack-mode-gate (SessionStart tells the agent to load vstack-mode, Stop blocks until it has) and acceptance-guard (locks committed tests/acceptance/ files). The script removes the old session hooks. Safe to rerun.
 # Ends with a check of the outside tools vstack points to. `./install.sh --check` runs only that check.
 # Retires an old pstack install (~/.claude/pstack and its copied skills) by moving it to a backup folder.
@@ -46,7 +46,7 @@ check() {
 if [ "${1:-}" = "--check" ]; then check; exit 0; fi
 if ! command -v jq >/dev/null 2>&1; then echo "install.sh needs jq to edit $settings. Run: brew install jq" >&2; exit 1; fi
 
-# Remove only what this script made: links into this checkout, the stable link, and the arch-map-check entry. The plugin brings its own.
+# Remove only what this script made: links into this checkout, the stable link, and the hook entries. The plugin brings its own.
 if [ "${1:-}" = "--plugin" ]; then
   for link in "$claude"/skills/* "$claude"/agents/* "$claude/vstack"; do
     [ -L "$link" ] || continue
@@ -56,7 +56,7 @@ if [ "${1:-}" = "--plugin" ]; then
     cp "$settings" "$settings.bak-vstack"
     jq '.hooks = ((.hooks // {}) | with_entries(.value |= map(select(all(.hooks[]?; (.command // "") | contains("/.claude/vstack/hooks/") | not)))) | map_values(select(length > 0)))' "$settings.bak-vstack" > "$settings"
   fi
-  echo "Removed the link install. Skills, agents, and the arch-map-check hook now come from the vstack plugin. A new session picks it up."
+  echo "Removed the link install. Skills, agents, and hooks now come from the vstack plugin. A new session picks it up."
   exit 0
 fi
 
@@ -102,6 +102,7 @@ jq '
   .hooks = ((.hooks // {}) | with_entries(.value |= map(select(all(.hooks[]?; (.command // "") | (contains("/.claude/pstack/hook.sh") or contains("/.claude/vstack/hooks/session.sh")) | not))) | map_values(select(length > 0)))) |
   add("PreToolUse"; "Bash"; "~/.claude/vstack/hooks/arch-map-check.sh") |
   add("PreToolUse"; "Edit|Write|MultiEdit|NotebookEdit|Bash"; "~/.claude/vstack/hooks/acceptance-guard.sh") |
+  add("PostToolUse"; "Bash"; "~/.claude/vstack/hooks/acceptance-guard.sh") |
   add("SessionStart"; null; "~/.claude/vstack/hooks/vstack-mode-gate.sh") |
   add("Stop"; null; "~/.claude/vstack/hooks/vstack-mode-gate.sh")
 ' "$settings.bak-vstack" > "$settings"

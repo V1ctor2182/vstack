@@ -1,9 +1,12 @@
 #!/bin/bash
-# Claude Code PreToolUse hook. Locks committed acceptance tests: any file under a tests/acceptance/ folder
-# that already exists in HEAD. The agent may write new acceptance tests, but not change or delete ones that are committed.
-# Edit, Write, MultiEdit, NotebookEdit: blocked when the target file is in HEAD.
-# Bash: blocked when the command names tests/acceptance/ and writes, moves, or deletes files.
-# Exit 2 blocks; stderr goes to the agent. CI backs this with templates/acceptance-guard.yml, since cloud threads skip hooks.
+# Claude Code PreToolUse and PostToolUse hook. Locks committed acceptance tests: files under a tests/acceptance/ folder
+# that are in HEAD, in Victor's repos (origin under V1ctor2182, or no remote). New, uncommitted tests stay free to change.
+# PreToolUse Edit, Write, MultiEdit, NotebookEdit: blocked when the target file is in HEAD.
+# PreToolUse Bash: blocked when the command adds the acceptance-change-approved label, which only Victor adds.
+# PreToolUse + PostToolUse Bash: a snapshot before and a diff after catch any shell command (rm, sed, python, ...) that
+# changed or deleted a locked test, and tell the agent to restore it. A test Victor already changed by hand is left alone.
+# Unlocked for a session when Victor writes "unlock acceptance" or "解锁验收测试".
+# Exit 2 blocks (Pre) or reports to the agent (Post). CI backs this with templates/acceptance-guard.yml, since cloud threads skip hooks.
 # A copy outside the plugin (in ~/.claude/hooks) steps aside when the plugin ships this file, so it never runs twice.
 set -u
 
@@ -13,34 +16,73 @@ if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "
 command -v jq >/dev/null 2>&1 || exit 0
 
 input="$(cat)"
-tool="$(printf '%s' "$input" | jq -r '.tool_name // empty')"
-cwd="$(printf '%s' "$input" | jq -r '.cwd // empty')"
+field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+event="$(field .hook_event_name)"
+tool="$(field .tool_name)"
+cwd="$(field .cwd)"
+transcript="$(field .transcript_path)"
 msg="acceptance-guard: committed acceptance tests are locked. Victor reviews and changes them, not the agent. If one is wrong, stop and tell Victor which test and why."
+
+victors_repo() {
+  local origin
+  origin="$(git -C "$1" remote get-url origin 2>/dev/null || true)"
+  [ -z "$origin" ] && return 0
+  case "$origin" in *github.com[:/]V1ctor2182/*) return 0 ;; esac
+  return 1
+}
+unlocked() {
+  [ -f "$transcript" ] || return 1
+  jq -r 'select(.type == "user") | .message.content | if type == "string" then . else (map(select(.type == "text") | .text) | join(" ")) end' "$transcript" 2>/dev/null |
+    grep -Eiq 'unlock (the )?acceptance|解锁验收'
+}
+# Locked tests in the repo at $1 that differ from HEAD in the working tree, one path per line.
+dirty_locked() {
+  git -C "$1" diff -z --no-renames --name-only --diff-filter=MDT HEAD -- 2>/dev/null | tr '\0' '\n' | grep -E '(^|/)tests/acceptance/' || true
+}
 
 case "$tool" in
   Edit | Write | MultiEdit | NotebookEdit)
-    path="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // empty')"
+    [ "$event" = "PreToolUse" ] || exit 0
+    path="$(field '.tool_input.file_path // .tool_input.notebook_path')"
     case "$path" in */tests/acceptance/* | tests/acceptance/*) ;; *) exit 0 ;; esac
     case "$path" in /*) ;; *) path="$cwd/$path" ;; esac
     dir="$(dirname "$path")"
     while [ ! -d "$dir" ]; do dir="$(dirname "$dir")"; done
     top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
+    victors_repo "$top" || exit 0
     top="$(cd "$top" && pwd -P)"
-    real="$(cd "$dir" && pwd -P)/${path#"$(dirname "$path")"/}"
+    real="$(cd "$dir" && pwd -P)/${path#"$dir"/}"
     rel="${real#"$top"/}"
     git -C "$top" cat-file -e "HEAD:$rel" 2>/dev/null || exit 0
+    unlocked && exit 0
     echo "$msg ($rel is in HEAD.)" >&2
     exit 2
     ;;
   Bash)
-    cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty')"
-    printf '%s' "$cmd" | grep -q 'tests/acceptance' || exit 0
-    # Check each simple command on its own, so `git checkout -b x && npm test tests/acceptance` stays allowed.
-    if printf '%s\n' "$cmd" | tr ';&|' '\n\n\n' | grep 'tests/acceptance' |
-      grep -Eq '^[[:space:]]*(sudo[[:space:]]+)?(rm|mv|cp|truncate|tee|git[[:space:]]+(rm|mv|checkout|restore|stash))[[:space:]]|(sed|perl)[[:space:]]+-[a-zA-Z]*i|>[[:space:]]*[^&[:space:]]*tests/acceptance'; then
-      echo "$msg Write a new test file with the Write tool instead." >&2
-      exit 2
+    top="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)" || exit 0
+    victors_repo "$top" || exit 0
+    id="$(field .tool_use_id)"
+    snap="${TMPDIR:-/tmp}/acceptance-guard-$(printf '%s' "${id:-none}" | tr -c 'A-Za-z0-9_-' '_')"
+    if [ "$event" = "PreToolUse" ]; then
+      if field .tool_input.command | grep -q 'acceptance-change-approved'; then
+        echo "acceptance-guard: only Victor adds or names the acceptance-change-approved label." >&2
+        exit 2
+      fi
+      dirty_locked "$top" > "$snap" 2>/dev/null || true
+      exit 0
     fi
+    [ "$event" = "PostToolUse" ] || exit 0
+    before="$(cat "$snap" 2>/dev/null || true)"
+    rm -f "$snap"
+    new="$(dirty_locked "$top" | grep -vxF -f <(printf '%s\n' "$before") || true)"
+    [ -z "$new" ] && exit 0
+    unlocked && exit 0
+    {
+      echo "$msg That command changed or deleted locked tests:"
+      printf '%s\n' "$new" | sed 's/^/  /'
+      echo "Restore them now: git -C \"$top\" checkout HEAD -- <each path above>"
+    } >&2
+    exit 2
     ;;
 esac
 exit 0
