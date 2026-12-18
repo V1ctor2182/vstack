@@ -27,7 +27,7 @@ The Principles section below grounds every trigger. Read a principle or a playbo
 
 **Size the process.** A task is small when the human is present and the change is reviewable in one sitting. Anything else is large: it crosses modules, is a one-way door, runs unattended, or spans PRs. Small means no playbook steps and no task list under three steps: sketch the design inline and write the code yourself. Subagents, **architect**, and **interrogate** run only when the human asks or the task is large. Never trimmed: a short task still ends with proof it works.
 
-**Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker. In any repo, its `CLAUDE.md` and the host's permission and safety rules outrank playbook recipes and **When to ask**. An action the repo names as irreversible or deploy-triggering is an Always-pause action.
+**Whose project.** Check the owner with `gh repo view --json owner -q .owner.login`. A repo with no remote counts as the human's. In the human's repo these rules govern, including git workflow and repo settings. In someone else's repo its conventions govern: read its `CONTRIBUTING.md`, `CLAUDE.md` or `AGENTS.md`, PR template, and recent `git log`, and match them. Never change its settings, merge, or add files unasked. File proposals in the vstack repo, not in its tracker. In any repo, its `CLAUDE.md` and the host's permission and safety rules outrank playbook recipes and **When to ask**. An action the repo names as irreversible or deploy-triggering is an Always-pause action, except a merge allowed by **Merge your own green PR** that starts only the repo's usual deploy.
 
 ## Principles
 
@@ -75,9 +75,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it, then say so.** Commit on your own branch, open a PR, fix CI, restart a service, close tabs, read logs.
 
-**One OK lasts.** Merging a green PR, deploying a project the human already approved.
+**Merge your own green PR** once **principle-commit-and-merge-cadence**'s merge conditions hold. A risky change it names waits for the human's yes, with the PR link. **One OK lasts** for deploying a project the human already approved.
 
-**Always pause.** Ask every time, in one sentence with two buttons: force push, close a PR, @ a real person, touch another repo, delete data, spend money, change a running system. Ask only what the human alone can answer.
+**Always pause.** Ask every time, in one sentence with two buttons: force push, close a PR, @ a real person, touch another repo, delete data, spend money, change a running system (a merge allowed above is not one). Ask only what the human alone can answer.
 
 **Session overrides.** "Going to bed" or "run until done" → keep going. Still never do the always-pause list unattended. Skip that step, finish the rest, and list what was skipped.
 
