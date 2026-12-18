@@ -57,7 +57,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 - **principle-design-floor.** Building or restyling a UI, and before showing one. Meet the floor lines and check a screenshot.
 
 **Verification**
-- **principle-prove-it-works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **principle-prove-it-works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles". When a person must accept it, record a video.
 - **principle-fix-root-causes.** Debugging. Fix the first place the system went wrong.
 - **principle-attack-the-premise.** A fix took effect and still failed, or two fixes on one premise have failed. Test the premise directly.
 - **principle-sequence-verifiable-units.** Multi-step work and stacked PRs. Small units that each end in a check.

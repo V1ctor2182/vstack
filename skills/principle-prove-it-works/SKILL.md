@@ -17,6 +17,14 @@ Check the real thing, not a proxy:
 - Verify at the address the human will open. "Live" means the public address, not a local port
 - Clean up after: close the tabs you opened and remove the worktrees you made. Leave the preview server running until told
 
+## Record a video when a person must accept it
+
+You judge when a change needs a person to review or accept it. When it does, record a video of the real behavior and attach it where they review, not only screenshots. This is not limited to UI: a CLI flow, an agent run, a game, or a long animation counts too. Signs that it needs one: the result is judged by watching it rather than by a number or a test, the change alters an interaction, or a still image cannot show it (timing, motion, a multi-step flow). Skip it when a test or the diff proves the whole change.
+
+- Drive the real app through the repo's control skill and record that run: Playwright's `recordVideo`, `xcrun simctl io booted recordVideo` for the iOS Simulator, or `screencapture -v` on macOS.
+- Keep it to one flow from start to the end state the person waits for, 30 to 90 seconds.
+- Send the video file with the reply that asks for review, and link or embed it in the PR body. Say in one line what it shows and what to watch for.
+
 ## Script the check when you can
 
 The strongest proof is a deterministic script that re-runs the same comparison, not a one-time eyeball. Write the script, run it, and keep its output as an artifact a reviewer can re-run instead of trusting your word.
