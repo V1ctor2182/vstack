@@ -39,6 +39,7 @@ The skills that came from pstack are listed in `NOTICE.md`. vstack's own:
 | `principle-grow-boundaries-on-demand` | Adding an abstraction, layer, module, or service. Modules first, abstract on the second use, split services only for a named reason. |
 | `principle-ui-from-victor-ui` | Writing a new UI component or screen. Start from Victor's gallery (victor-ui MCP) and his saved references (Nomi MCP), adapt, verify the render. |
 | `principle-design-floor` | Building or showing any UI. Nine things Victor never wants to see, a screenshot check before showing, and a complaint log that grows the floor. |
+| `principle-secrets-in-doppler-setup-by-cli` | Touching a credential or setting up a service. Secrets live only in Doppler, never in `.env` files. Agents run setup CLIs themselves; when Victor must act he gets one script he pastes once. |
 | `context-query` | Before working in a repo with `.vibehub/`, and for why-questions. Reads recorded context from its Rooms. |
 | `context-record` | Victor says 记一下, or confirms merge-time candidates. Writes one claim per document into the owning Room. |
 | `context-setup`, `context-rooms`, `context-migrate` | Setting up `.vibehub/` (shared, committed), building the Room tree, upgrading an old format. |

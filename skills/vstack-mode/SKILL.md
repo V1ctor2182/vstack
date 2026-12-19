@@ -70,6 +70,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 - **principle-keep-the-architecture-map.** A repo that has an `ARCHITECTURE.md`, and a change that reshapes it. The map matches the code in the same change.
 - **principle-guard-the-context-window.** Context is filling up. Route bulk to subagents and keep summaries here.
 - **principle-proposals-become-issues.** Proposing work outside the current change, filing or starting a feature or bug issue, or a large feature or bug fix Victor asks for. It becomes a GitHub issue.
+- **principle-secrets-in-doppler-setup-by-cli.** Touching a credential, or setting up a service. Secrets live only in Doppler and run through `doppler run`. You run the CLIs; the human gets one paste-once script.
 
 ## Autonomy
 
