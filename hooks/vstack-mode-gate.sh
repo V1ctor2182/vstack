@@ -5,12 +5,15 @@
 # It blocks at most three times per session, so a session that cannot load the skill still ends.
 # Off when Victor wrote "no vstack" or "不用 vstack" in the session, or VSTACK_GATE=off.
 # Fails open: no transcript, no counter file, or bad input lets the turn end.
-# A copy outside the plugin (in ~/.claude/hooks) steps aside when the plugin ships this file, so it never runs twice.
+# A loose copy (in ~/.claude/hooks) steps aside for the plugin or a checkout, and a plugin copy steps aside for a checkout, so it never runs twice.
+# Two plugin copies never step aside for each other: the desktop app and the CLI each keep one, and either can own the link.
 set -u
 
 self_dir="$(cd "$(dirname "$0")" && pwd -P)"
 plugin_copy="$HOME/.claude/vstack/hooks/vstack-mode-gate.sh"
-if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then exit 0; fi
+if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then
+  { [ -f "$self_dir/../skills/vstack-mode/SKILL.md" ] && [ ! -e "$HOME/.claude/vstack/.git" ]; } || exit 0
+fi
 [ "${VSTACK_GATE:-}" = "off" ] && exit 0
 [ -f "$self_dir/../skills/vstack-mode/SKILL.md" ] || [ -f "$HOME/.claude/vstack/skills/vstack-mode/SKILL.md" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0

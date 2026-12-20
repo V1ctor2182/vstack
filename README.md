@@ -62,6 +62,8 @@ Each rule a check enforces. A rule not in this table is prose only, so nothing f
 | A commit that reshapes a repo with an `ARCHITECTURE.md` updates it | `hooks/arch-map-check.sh` |
 | Every session loads vstack-mode | `hooks/vstack-mode-gate.sh` |
 | The agent never changes a committed acceptance test | `hooks/acceptance-guard.sh`, `templates/acceptance-guard.yml` in CI |
+| Plugin hooks quote `${CLAUDE_PLUGIN_ROOT}`, so they run from a path with a space | `scripts/lint.mjs`, `tests/acceptance/plugin-hooks.sh` |
+| Two plugin copies on one machine never switch each other's hooks off | `tests/acceptance/plugin-hooks.sh` |
 | Playbook helper scripts behave as tested | CI |
 | Design floor lines 4, 6, 7, and 8: clipping, dead black, contrast, emoji as icons | `ui-floor` atom in the tool factory |
 
