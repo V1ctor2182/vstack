@@ -65,7 +65,8 @@ case "$tool" in
     top="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)" || exit 0
     victors_repo "$top" || exit 0
     id="$(field .tool_use_id)"
-    snap="${TMPDIR:-/tmp}/acceptance-guard-$(printf '%s' "${id:-none}" | tr -c 'A-Za-z0-9_-' '_')"
+    # Each copy keeps its own snapshot. With a shared one, the first copy deletes it and the second blames the command for Victor's edits.
+    snap="${TMPDIR:-/tmp}/acceptance-guard-$(printf '%s' "$self_dir" | cksum | cut -d' ' -f1)-$(printf '%s' "${id:-none}" | tr -c 'A-Za-z0-9_-' '_')"
     if [ "$event" = "PreToolUse" ]; then
       if field .tool_input.command | grep -q 'acceptance-change-approved'; then
         echo "acceptance-guard: only Victor adds or names the acceptance-change-approved label." >&2

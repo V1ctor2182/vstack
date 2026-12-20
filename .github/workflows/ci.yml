@@ -17,7 +17,9 @@ jobs:
       - name: Lint skills, references, and hooks
         run: node scripts/lint.mjs
       - name: Plugin hook acceptance tests
-        run: bash tests/acceptance/plugin-hooks.sh
+        run: |
+          bash tests/acceptance/plugin-hooks.sh
+          bash tests/acceptance/plugin-acceptance-guard.sh
       - name: Playbook script tests
         working-directory: skills/vstack-mode/scripts
         run: |
