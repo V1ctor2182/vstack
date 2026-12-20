@@ -7,12 +7,15 @@
 # changed or deleted a locked test, and tell the agent to restore it. A test Victor already changed by hand is left alone.
 # Unlocked for a session when Victor writes "unlock acceptance" or "解锁验收测试".
 # Exit 2 blocks (Pre) or reports to the agent (Post). CI backs this with templates/acceptance-guard.yml, since cloud threads skip hooks.
-# A copy outside the plugin (in ~/.claude/hooks) steps aside when the plugin ships this file, so it never runs twice.
+# A loose copy (in ~/.claude/hooks) steps aside for the plugin or a checkout, and a plugin copy steps aside for a checkout, so it never runs twice.
+# Two plugin copies never step aside for each other: the desktop app and the CLI each keep one, and either can own the link.
 set -u
 
 self_dir="$(cd "$(dirname "$0")" && pwd -P)"
 plugin_copy="$HOME/.claude/vstack/hooks/acceptance-guard.sh"
-if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then exit 0; fi
+if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then
+  { [ -f "$self_dir/../skills/vstack-mode/SKILL.md" ] && [ ! -e "$HOME/.claude/vstack/.git" ]; } || exit 0
+fi
 command -v jq >/dev/null 2>&1 || exit 0
 
 input="$(cat)"
@@ -62,7 +65,8 @@ case "$tool" in
     top="$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null)" || exit 0
     victors_repo "$top" || exit 0
     id="$(field .tool_use_id)"
-    snap="${TMPDIR:-/tmp}/acceptance-guard-$(printf '%s' "${id:-none}" | tr -c 'A-Za-z0-9_-' '_')"
+    # Each copy keeps its own snapshot. With a shared one, the first copy deletes it and the second blames the command for Victor's edits.
+    snap="${TMPDIR:-/tmp}/acceptance-guard-$(printf '%s' "$self_dir" | cksum | cut -d' ' -f1)-$(printf '%s' "${id:-none}" | tr -c 'A-Za-z0-9_-' '_')"
     if [ "$event" = "PreToolUse" ]; then
       if field .tool_input.command | grep -q 'acceptance-change-approved'; then
         echo "acceptance-guard: only Victor adds or names the acceptance-change-approved label." >&2

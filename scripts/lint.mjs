@@ -108,6 +108,11 @@ for (const f of tracked.filter((f) => f.startsWith('skills/') || f.startsWith('a
   });
 }
 
+// 7. The desktop app installs plugins under "Application Support". An unquoted root splits at the space and the hook never runs.
+read('hooks/hooks.json').split('\n').forEach((line, i) => {
+  if (/(?<!\\")\$\{?CLAUDE_PLUGIN_ROOT\b/.test(line)) fail('hook-root-quoted', `hooks/hooks.json:${i + 1}`, 'the install path can hold a space. Write \\"${CLAUDE_PLUGIN_ROOT}\\"/hooks/<name>.sh.');
+});
+
 for (const f of failures) console.log(f);
 console.log(failures.length ? `${failures.length} failure(s)` : 'PASS lint');
 process.exit(failures.length ? 1 : 0);
