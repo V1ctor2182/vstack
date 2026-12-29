@@ -15,6 +15,15 @@ claude plugin install vstack@vstack
 
 The plugin carries every skill, both agents, and its hooks: arch-map-check, vstack-mode-gate, acceptance-guard, and a session-start hook that links `~/.claude/vstack` to the plugin's files, the stable path the rules use. Commands work bare (`/vstack-mode`) or namespaced (`/vstack:vstack-mode`). `plugin.json` sets no version, so each commit on `main` is a new version.
 
+**In Codex.** The same repo is a Codex plugin (`.codex-plugin/plugin.json`). It brings every skill and the gate, acceptance-guard, and arch-map-check hooks from `codex/hooks.json`; the agents and link-root stay Claude-only.
+
+```bash
+codex plugin marketplace add V1ctor2182/vstack
+codex plugin add vstack@vstack
+```
+
+Codex skips a plugin's hooks until they are trusted: run `/hooks` once in the Codex TUI. Codex has no Skill tool, so the gate counts reading `skills/vstack-mode/SKILL.md`, or a `$vstack-mode` mention, as loading it. The unlock phrase works the same. Many rules name files through `~/.claude/vstack/...`, which only a Claude install or `./install.sh` creates, so a Codex-only machine also needs a checkout linked there: `ln -sfn <checkout> ~/.claude/vstack`.
+
 **From a checkout, on the Mac.**
 
 ```bash

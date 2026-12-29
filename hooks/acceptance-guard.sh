@@ -9,11 +9,14 @@
 # Exit 2 blocks (Pre) or reports to the agent (Post). CI backs this with templates/acceptance-guard.yml, since cloud threads skip hooks.
 # A loose copy (in ~/.claude/hooks) steps aside for the plugin or a checkout, and a plugin copy steps aside for a checkout, so it never runs twice.
 # Two plugin copies never step aside for each other: the desktop app and the CLI each keep one, and either can own the link.
+# --codex: run from Codex (codex/hooks.json), which never steps aside, since no Claude copy runs there. Codex edits files with
+# apply_patch: PreToolUse blocks a patch that adds over, updates, deletes, or moves onto a locked test.
 set -u
+codex=""; [ "${1:-}" = "--codex" ] && codex=1
 
 self_dir="$(cd "$(dirname "$0")" && pwd -P)"
 plugin_copy="$HOME/.claude/vstack/hooks/acceptance-guard.sh"
-if [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then
+if [ -z "$codex" ] && [ -f "$plugin_copy" ] && [ "$(cd "$(dirname "$plugin_copy")" && pwd -P)" != "$self_dir" ]; then
   { [ -f "$self_dir/../skills/vstack-mode/SKILL.md" ] && [ ! -e "$HOME/.claude/vstack/.git" ]; } || exit 0
 fi
 command -v jq >/dev/null 2>&1 || exit 0
@@ -35,6 +38,11 @@ victors_repo() {
 }
 unlocked() {
   [ -f "$transcript" ] || return 1
+  if [ -n "$codex" ]; then
+    jq -r 'select(.type == "response_item" and .payload.role == "user") | .payload.content[]? | select(.type == "input_text") | .text |
+      select(startswith("# AGENTS.md") or startswith("<") | not)' "$transcript" 2>/dev/null | grep -Eiq 'unlock (the )?acceptance|解锁验收'
+    return
+  fi
   jq -r 'select(.type == "user") | .message.content | if type == "string" then . else (map(select(.type == "text") | .text) | join(" ")) end' "$transcript" 2>/dev/null |
     grep -Eiq 'unlock (the )?acceptance|解锁验收'
 }
@@ -43,22 +51,44 @@ dirty_locked() {
   git -C "$1" diff -z --no-renames --name-only --diff-filter=MDT HEAD -- 2>/dev/null | tr '\0' '\n' | grep -E '(^|/)tests/acceptance/' || true
 }
 
+# The repo-relative path of a locked test that $1 names, or nothing when it is not one.
+locked_path() {
+  local path="$1" dir top real rel
+  case "$path" in */tests/acceptance/* | tests/acceptance/*) ;; *) return 0 ;; esac
+  case "$path" in /*) ;; *) path="$cwd/$path" ;; esac
+  dir="$(dirname "$path")"
+  while [ ! -d "$dir" ]; do dir="$(dirname "$dir")"; done
+  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || return 0
+  victors_repo "$top" || return 0
+  top="$(cd "$top" && pwd -P)"
+  real="$(cd "$dir" && pwd -P)/${path#"$dir"/}"
+  rel="${real#"$top"/}"
+  git -C "$top" cat-file -e "HEAD:$rel" 2>/dev/null && printf '%s\n' "$rel"
+  return 0
+}
+
 case "$tool" in
   Edit | Write | MultiEdit | NotebookEdit)
     [ "$event" = "PreToolUse" ] || exit 0
-    path="$(field '.tool_input.file_path // .tool_input.notebook_path')"
-    case "$path" in */tests/acceptance/* | tests/acceptance/*) ;; *) exit 0 ;; esac
-    case "$path" in /*) ;; *) path="$cwd/$path" ;; esac
-    dir="$(dirname "$path")"
-    while [ ! -d "$dir" ]; do dir="$(dirname "$dir")"; done
-    top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
-    victors_repo "$top" || exit 0
-    top="$(cd "$top" && pwd -P)"
-    real="$(cd "$dir" && pwd -P)/${path#"$dir"/}"
-    rel="${real#"$top"/}"
-    git -C "$top" cat-file -e "HEAD:$rel" 2>/dev/null || exit 0
+    rel="$(locked_path "$(field '.tool_input.file_path // .tool_input.notebook_path')")"
+    [ -n "$rel" ] || exit 0
     unlocked && exit 0
     echo "$msg ($rel is in HEAD.)" >&2
+    exit 2
+    ;;
+  apply_patch)
+    [ "$event" = "PreToolUse" ] || exit 0
+    hits=""
+    while IFS= read -r target; do
+      [ -n "$target" ] || continue
+      rel="$(locked_path "$target")"
+      [ -n "$rel" ] && hits="$hits $rel"
+    done <<EOF
+$(field '.tool_input.command // .tool_input.input // .tool_input.patch' | sed -nE 's/^\*\*\* (Add File|Update File|Delete File|Move to): (.*[^[:space:]])[[:space:]]*$/\2/p')
+EOF
+    [ -n "$hits" ] || exit 0
+    unlocked && exit 0
+    echo "$msg (In HEAD:$hits.)" >&2
     exit 2
     ;;
   Bash)
