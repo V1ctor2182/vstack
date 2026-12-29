@@ -5,6 +5,8 @@
 set -u
 
 input="$(cat)"
+tool="$(printf '%s' "$input" | jq -r '.tool_name // "Bash"')"
+[ "$tool" = "Bash" ] || exit 0
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty')"
 case "$cmd" in *"git commit"*) ;; *) exit 0 ;; esac
 case "$cmd" in *"Arch-Map: unchanged"*) exit 0 ;; esac
