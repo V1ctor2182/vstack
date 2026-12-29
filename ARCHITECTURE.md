@@ -83,7 +83,7 @@ flowchart LR
 - A decision lives in one file. New rules go into the file that already covers the topic before a new file is added.
 - `install.sh` never deletes a real file. It moves anything it replaces into `~/.claude/vstack-backup/<time>/`, and removes only its own dangling links.
 - `install.sh` is idempotent. Rerunning it adds nothing twice.
-- A Codex plugin copy never owns `~/.claude/vstack`; link-root exits when it runs from a Codex cache.
+- A Codex plugin copy never owns `~/.claude/vstack`; link-root exits when it runs from a Codex cache. So in Codex the `~/.claude/vstack/...` paths resolve only where a Claude install or a checkout made the link.
 - One install per machine: the link install or the plugin. `install.sh --plugin` removes only what the link install made.
 - Every rule names vstack files through `~/.claude/vstack/...` or a path relative to the skill file, never `~/.claude/skills/`, so the same text works from a checkout and from the plugin.
 - In repos Victor doesn't own, and in his repos without an ARCHITECTURE.md, the hook does nothing.

@@ -8,7 +8,7 @@
 # A loose copy (in ~/.claude/hooks) steps aside for the plugin or a checkout, and a plugin copy steps aside for a checkout, so it never runs twice.
 # Two plugin copies never step aside for each other: the desktop app and the CLI each keep one, and either can own the link.
 # --codex: run from Codex (codex/hooks.json). Claude copies never run there, so it never steps aside. Codex has no
-# Skill tool, so a tool call that reads vstack-mode/SKILL.md counts as loading it, and only typed user text counts as an opt-out.
+# Skill tool, so a tool call that runs a reader on vstack-mode/SKILL.md, or a $vstack-mode mention, counts as loading it, and only typed user text counts as an opt-out.
 set -u
 codex=""; [ "${1:-}" = "--codex" ] && codex=1
 
@@ -33,8 +33,12 @@ skill_file="$(cd "$(dirname "$skill_file")" && pwd -P)/SKILL.md"
 loaded() {
   [ -f "$transcript" ] || return 1
   if [ -n "$codex" ]; then
-    jq -e -n 'any(inputs; .type == "response_item" and ((.payload.type // "") | test("call$")) and
-      ((.payload.input // .payload.arguments // .payload.action // "") | tostring | test("vstack-mode/SKILL\\.md")))' "$transcript" >/dev/null 2>&1
+    # A read is a call that runs a reader on the file, or a $vstack-mode mention, which Codex injects as a <skill> user message.
+    jq -e -n 'any(inputs; .type == "response_item" and (
+      (((.payload.type // "") | test("call$")) and
+        ((.payload.input // .payload.arguments // .payload.action // "") | tostring |
+          test("(^|[^A-Za-z-])(cat|sed|head|tail|less|more|bat|nl|awk|Get-Content)[^;&|]*vstack-mode/SKILL\\.md"))) or
+      (.payload.role == "user" and any(.payload.content[]?; (.text // "") | startswith("<skill>") and test("vstack-mode/SKILL\\.md")))))' "$transcript" >/dev/null 2>&1
     return
   fi
   grep -Eq '"skill":"[^"]*vstack-mode"|command-name>/?(vstack:)?vstack-mode<|"file_path":"[^"]*vstack-mode/SKILL\.md"' "$transcript"

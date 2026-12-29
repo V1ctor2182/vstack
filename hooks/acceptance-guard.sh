@@ -10,7 +10,7 @@
 # A loose copy (in ~/.claude/hooks) steps aside for the plugin or a checkout, and a plugin copy steps aside for a checkout, so it never runs twice.
 # Two plugin copies never step aside for each other: the desktop app and the CLI each keep one, and either can own the link.
 # --codex: run from Codex (codex/hooks.json), which never steps aside, since no Claude copy runs there. Codex edits files with
-# apply_patch: PreToolUse blocks a patch that updates, deletes, or moves onto a locked test.
+# apply_patch: PreToolUse blocks a patch that adds over, updates, deletes, or moves onto a locked test.
 set -u
 codex=""; [ "${1:-}" = "--codex" ] && codex=1
 
@@ -38,6 +38,11 @@ victors_repo() {
 }
 unlocked() {
   [ -f "$transcript" ] || return 1
+  if [ -n "$codex" ]; then
+    jq -r 'select(.type == "response_item" and .payload.role == "user") | .payload.content[]? | select(.type == "input_text") | .text |
+      select(startswith("# AGENTS.md") or startswith("<") | not)' "$transcript" 2>/dev/null | grep -Eiq 'unlock (the )?acceptance|解锁验收'
+    return
+  fi
   jq -r 'select(.type == "user") | .message.content | if type == "string" then . else (map(select(.type == "text") | .text) | join(" ")) end' "$transcript" 2>/dev/null |
     grep -Eiq 'unlock (the )?acceptance|解锁验收'
 }
@@ -79,7 +84,7 @@ case "$tool" in
       rel="$(locked_path "$target")"
       [ -n "$rel" ] && hits="$hits $rel"
     done <<EOF
-$(field '.tool_input.command // .tool_input.input // .tool_input.patch' | sed -nE 's/^\*\*\* (Update File|Delete File|Move to): (.*[^[:space:]])[[:space:]]*$/\2/p')
+$(field '.tool_input.command // .tool_input.input // .tool_input.patch' | sed -nE 's/^\*\*\* (Add File|Update File|Delete File|Move to): (.*[^[:space:]])[[:space:]]*$/\2/p')
 EOF
     [ -n "$hits" ] || exit 0
     unlocked && exit 0

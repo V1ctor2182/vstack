@@ -22,7 +22,7 @@ codex plugin marketplace add V1ctor2182/vstack
 codex plugin add vstack@vstack
 ```
 
-Codex skips a plugin's hooks until they are trusted: run `/hooks` once in the Codex TUI. Codex has no Skill tool, so the gate counts reading `skills/vstack-mode/SKILL.md` as loading it.
+Codex skips a plugin's hooks until they are trusted: run `/hooks` once in the Codex TUI. Codex has no Skill tool, so the gate counts reading `skills/vstack-mode/SKILL.md`, or a `$vstack-mode` mention, as loading it. The unlock phrase works the same. Many rules name files through `~/.claude/vstack/...`, which only a Claude install or `./install.sh` creates, so a Codex-only machine also needs a checkout linked there: `ln -sfn <checkout> ~/.claude/vstack`.
 
 **From a checkout, on the Mac.**
 
