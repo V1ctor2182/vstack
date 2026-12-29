@@ -20,6 +20,7 @@ jobs:
         run: |
           bash tests/acceptance/plugin-hooks.sh
           bash tests/acceptance/plugin-acceptance-guard.sh
+          bash tests/acceptance/codex-hooks.sh
       - name: Playbook script tests
         working-directory: skills/vstack-mode/scripts
         run: |
